@@ -8,10 +8,11 @@
 
 **Input**: User description: "A fair online exam prototype. Use docs/goal-model.md sections 1 to 4 as the source of truth: REQ-01 to REQ-19, the acceptance scenarios, assumptions, dependencies, edge cases and decisions exactly as written there."
 
-Source: [docs/goal-model.md](../../docs/goal-model.md) (Version 2), sections 1 to 4. Where this spec and
-the goal model differ, the goal model wins. Change request A4-CR-2 (Jordan: help requests with the
-keyboard and a screen reader) adds User Story 8 and FR-024 to FR-027. This is the single current spec
-for the prototype; it states every rule in force.
+Source: [docs/goal-model.md](../../docs/goal-model.md) (Version 2), sections 1 to 4, except User Story 8,
+FR-024 to FR-027 and SC-007 to SC-010, which come from change request A4-CR-2 (Jordan: help requests
+with the keyboard and a screen reader) and not from the goal model. For everything else, where this
+spec and the goal model differ, the goal model wins. This is the single current spec for the
+prototype; it states every rule in force.
 
 Users: student, instructor, integrity office.
 
@@ -272,7 +273,8 @@ and where focus is after each step.
 
 ### Functional Requirements
 
-Each FR cites its user story (US) and its requirement from `docs/goal-model.md` section 1.
+Each FR cites its user story (US) and its requirement from `docs/goal-model.md` section 1. FR-024 to
+FR-027 also cite the requirement of change request A4-CR-2 they come from.
 
 **Taking the exam**
 
@@ -390,7 +392,10 @@ them, and they do not change what the student does to request help with the mous
 - **FR-025** (US8, REQ-10; A4-CR-2 R-2): From the answer field of any question, the student MUST be able
   to move keyboard focus to the reason choices in at most 3 key presses (each Tab, Shift+Tab, arrow key
   or shortcut counts as 1), and the count MUST NOT grow with the question number. The tab order through
-  the questions and answer fields does not change.
+  the questions and answer fields does not change. A keyboard shortcut used for this MUST combine a
+  modifier key such as Alt with another key, never a single character key on its own, so that it does
+  not clash with screen reader keys (WCAG 2.1.4), and the start page and the exam page MUST say what the
+  shortcut is.
 - **FR-026** (US8, REQ-10; A4-CR-2 R-2): When a help request opens, System MUST move keyboard focus to
   the control that closes the help request, so that pressing Enter with no other key first closes it.
 - **FR-027** (US8, REQ-10; A4-CR-2 R-2): When a help request closes, System MUST move keyboard focus to
