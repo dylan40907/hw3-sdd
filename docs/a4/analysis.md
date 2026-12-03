@@ -84,8 +84,6 @@ From Nkechi Okoye, academic integrity office: "The referral documents we receive
 
 ## Step 2: Ranking and selection
 
-Draft for the group to confirm.
-
 | Rank | Request | Reason for the rank |
 | --- | --- | --- |
 | 1 | A4-CR-2 | High likelihood and Major criticality, reproduced on V2. Change of intent. Affects only the student view, has no dependency on another request, and its side effects are Low and Minor. WCAG gives a clear method to make it measurable. |
@@ -103,4 +101,4 @@ Draft for the group to confirm.
 
 **Conflicts between requests, and which request takes priority:** CR-3 and CR-4 conflict (context for the instructor and office vs. less personal information held by the office). Both stay in the goal model as conflict C8 between G-121 and G-122. Priority: G-122 (CR-4) for what goes into the referral document, and G-121 (CR-3) for what the instructor sees in the flag view, since the instructor already holds the pause reasons for the exam. Neither is implemented this sprint.
 
-**Disagreement that remained:** (to be filled in by the group)
+**Disagreement that remained:** None. We reached consensus after discussion.
