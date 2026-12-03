@@ -268,6 +268,7 @@ and where focus is after each step.
 | The student reloads the page during the exam | The answers are restored, the timer keeps running, and a page-leave signal is recorded. | REQ-04, REQ-06 | FR-022 |
 | The deadline passes without an explanation | The instructor can still refer the flag, and the document states that no explanation was given. | REQ-17, REQ-18 | FR-023 |
 | The student opens a help request before working on any question | When the request closes, focus goes to the answer field of question 1. | REQ-10, A4-CR-2 R-2 | FR-027 |
+| The student goes back to the help controls with Shift+Tab from question 2 or 3, passing question 1 | When the request closes, focus goes to the answer field of the question the student started from, not question 1. | REQ-10, A4-CR-2 R-2 | FR-027 |
 
 ## Requirements *(mandatory)*
 
@@ -382,7 +383,9 @@ confirms the start page and before the exam ends.
 **Help requests with the keyboard and a screen reader**
 
 FR-024 to FR-027 come from change request A4-CR-2. They add to FR-010 and FR-011 without changing
-them, and they do not change what the student does to request help with the mouse.
+them, and they do not change what the student does to request help with the mouse. The focus moves in
+FR-026 and FR-027 happen for every student, also when the help request is opened or closed with the
+mouse, so after a mouse user closes it the cursor is in the answer field of the question they were on.
 
 - **FR-024** (US8, REQ-10; A4-CR-2 R-1): When the timer pauses (a help request opens) or resumes (the
   help request closes), System MUST show a message saying the timer is paused or that it is running,
@@ -399,9 +402,14 @@ them, and they do not change what the student does to request help with the mous
 - **FR-026** (US8, REQ-10; A4-CR-2 R-2): When a help request opens, System MUST move keyboard focus to
   the control that closes the help request, so that pressing Enter with no other key first closes it.
 - **FR-027** (US8, REQ-10; A4-CR-2 R-2): When a help request closes, System MUST move keyboard focus to
-  the answer field of the question the student was last working on before asking for help (the question
-  whose answer field or Submit button last had focus). Answers typed before the help request are still
-  in their fields.
+  the answer field of the question the student was on before heading to the help controls (the reason
+  choices, the typed reason field and the "Request help" button). That is the question whose answer
+  field or Submit button had focus when the student started moving to the help controls. A series of
+  Tab presses, or of Shift+Tab presses, that ends on the help controls counts as one move (a change of
+  direction starts a new series), so an answer field or
+  Submit button that focus only passes through on the way, for example question 1's when going back
+  with Shift+Tab from question 2 or 3, does not count. The tab order does not change. Answers typed
+  before the help request are still in their fields.
 
 ### Flag States
 
@@ -477,7 +485,7 @@ table is refused with a message.
 ### Measurable Outcomes
 
 - **SC-001**: All 25 acceptance scenarios (20 for REQ-01 to REQ-19, with REQ-08 having two, and 5 for
-  A4-CR-2) and all 5 edge cases pass as automated tests. What a screen reader reads is checked by hand
+  A4-CR-2) and all 6 edge cases pass as automated tests. What a screen reader reads is checked by hand
   (SC-007).
 - **SC-002**: A student can go from opening the exam to the first question in under 1 minute, with their
   correct end time shown before they confirm.
@@ -513,8 +521,8 @@ the mock exam data (3 questions), keyboard only, with VoiceOver on, 5 tries per 
 - Mock data includes a flag whose explanation deadline has already passed without an explanation, and
   a flag that has been explained, so referral (REQ-17) and the deadline edge case can be shown without
   waiting 3 days.
-- When a help request closes and the student had not worked on any question before opening it, focus
-  goes to the answer field of question 1 (FR-027).
+- When a help request closes and the student had not been on any question before heading to the help
+  controls, focus goes to the answer field of question 1 (FR-027).
 
 ### Out of scope
 
