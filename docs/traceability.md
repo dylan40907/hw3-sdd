@@ -1,7 +1,8 @@
 # Requirements Traceability Matrix
 
 Version 1. Code paths are under `frontend/`, tests are in `frontend/tests/` and run with `node --test`
-(76 tests, all passing). FR IDs are in `specs/001-fair-exam-prototype/spec.md`.
+(76 tests, all passing). FR IDs are in [`specs/001-fair-exam-prototype/spec.md`](https://github.com/dylan40907/hw3-sdd/blob/v1/specs/001-fair-exam-prototype/spec.md)
+at the v1 tag.
 
 Interview evidence uses these sources:
 

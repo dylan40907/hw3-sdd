@@ -14,7 +14,7 @@ Prototype name: Fair Exam.
 | 5. Requirements Analysis and Learning Log | [docs/learning-log.md](docs/learning-log.md) |
 
 Also: [goal model and sprint decisions](docs/goal-model.md), [initial spec](docs/initial-spec.md),
-[traceability matrix and V1 evaluation](docs/traceability.md), Spec Kit artifacts for [V1](specs/001-fair-exam-prototype/) and [V2](specs/002-fair-exam-prototype-v2/).
+[traceability matrix and V1 evaluation](docs/traceability.md), Spec Kit artifacts for [V1](https://github.com/dylan40907/hw3-sdd/tree/v1/specs/001-fair-exam-prototype) and [V2](specs/002-fair-exam-prototype-v2/).
 
 ## Running the prototype locally
 

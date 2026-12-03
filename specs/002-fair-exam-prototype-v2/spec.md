@@ -9,8 +9,9 @@
 **Input**: User description: "A fair online exam prototype. Use docs/goal-model.md sections 1 to 4 as the source of truth: REQ-01 to REQ-19, the acceptance scenarios, assumptions, dependencies, edge cases and decisions exactly as written there."
 
 Source: [docs/goal-model.md](../../docs/goal-model.md) (Version 2), sections 1 to 4. Where this spec and
-the goal model differ, the goal model wins. This is the single current spec for the prototype; it
-states every rule in force.
+the goal model differ, the goal model wins. Change request A4-CR-2 (Jordan: help requests with the
+keyboard and a screen reader) adds User Story 8 and FR-024 to FR-027. This is the single current spec
+for the prototype; it states every rule in force.
 
 Users: student, instructor, integrity office.
 
@@ -32,6 +33,13 @@ Users: student, instructor, integrity office.
 - Q: How does the prototype know a page leave was caused by a lost connection (REQ-08)? → A: The
   device's offline and online times are recorded; a page leave that overlaps an offline period is a
   connection loss (FR-021).
+
+### Session 2026-12-03
+
+- Q: Does "Finish exam" ask the student to confirm before the exam ends (REQ-09)? → A: Yes; the exam
+  ends only after the student confirms (FR-009).
+- Q: If the student both picks a reason and types one for a help request, which is used (REQ-10)?
+  → A: The typed reason (FR-010).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -213,6 +221,43 @@ office.
 
 ---
 
+### User Story 8 - Ask for help with the keyboard and a screen reader (Priority: P2)
+
+**Goals**: G-53 | **Requirements**: REQ-10; change request A4-CR-2 (R-1, R-2)
+
+A student who uses the keyboard and a screen reader opens and closes help requests without losing their
+place. When the timer pauses or resumes, the page says so and the screen reader reads it without an
+extra key press. From any question the student reaches the reason choices in a few key presses.
+Opening a help request moves focus to the control that closes it, and closing it brings focus back to
+the question the student was on.
+
+**Why this priority**: Students who rely on assistive technology otherwise end up with the stress and
+lost time that the help request is meant to prevent (A4-CR-2). It changes the help request flow of
+User Story 4.
+
+**Independent Test**: With a screen reader on and only the keyboard, from question 2 move to the reason
+choices, pick a reason, open a help request and close it; count the key presses, and check what is read
+and where focus is after each step.
+
+**Acceptance Scenarios**:
+
+1. **A4-CR-2 R-1**: **Given** the exam is running, **When** the student opens a help request, **Then**
+   within 1 s the page shows a message that the timer is paused, and a screen reader reads it with no
+   further key press.
+2. **A4-CR-2 R-1**: **Given** a help request is open, **When** the student closes it, **Then** within 1 s
+   the page shows a message that the timer is running, and a screen reader reads it before or together
+   with the question.
+3. **A4-CR-2 R-2**: **Given** focus is in the answer field of any question, **When** the student moves to
+   the reason choices with the keyboard, **Then** it takes at most 3 key presses.
+4. **A4-CR-2 R-2**: **Given** the student has picked a reason, **When** the student opens the help
+   request with the keyboard, **Then** focus is on the control that closes the help request, and
+   pressing Enter closes it.
+5. **A4-CR-2 R-2**: **Given** the student opened a help request from question 2, **When** the student
+   closes it with the keyboard, **Then** focus is on the answer field of question 2, and the answer typed
+   before is still there.
+
+---
+
 ### Edge Cases
 
 | Case | Expected behavior | Requirement | FR |
@@ -221,6 +266,7 @@ office.
 | A connection drop makes the student leave the exam page | The page leave is marked as a connection loss, and a fast answer after returning is not recorded. | REQ-06, REQ-08 | FR-021 |
 | The student reloads the page during the exam | The answers are restored, the timer keeps running, and a page-leave signal is recorded. | REQ-04, REQ-06 | FR-022 |
 | The deadline passes without an explanation | The instructor can still refer the flag, and the document states that no explanation was given. | REQ-17, REQ-18 | FR-023 |
+| The student opens a help request before working on any question | When the request closes, focus goes to the answer field of question 1. | REQ-10, A4-CR-2 R-2 | FR-027 |
 
 ## Requirements *(mandatory)*
 
@@ -262,7 +308,8 @@ confirms the start page and before the exam ends.
   the student left the page (D5).
 - **FR-009** (US3, REQ-09): The exam ends when the student chooses "Finish exam" or when the end time
   is reached, whichever comes first, including when the student is not on the exam page at that time.
-  When the exam ends, System MUST group students who gave the same incorrect answer (incorrect for each
+  "Finish exam" MUST ask the student to confirm ("Finish the exam now? You cannot change your answers
+  afterwards."); the exam ends only if the student confirms. When the exam ends, System MUST group students who gave the same incorrect answer (incorrect for each
   student's own version) to the same question and MUST add the group as a signal to each of their
   flags. Any shared incorrect answer forms a group: 2 or more students. Other students' answers come
   from mock data. A student who ends the exam later with the same incorrect answer joins the existing
@@ -271,10 +318,11 @@ confirms the start page and before the exam ends.
 **Help requests and pauses**
 
 - **FR-010** (US4, REQ-10): System MUST let the student request help from the exam page and MUST require
-  the student to pick or type a reason; an empty reason is refused with a message. Only one help
+  the student to pick or type a reason; an empty reason is refused with a message. If the student both
+  picks and types a reason, the typed reason is used. Only one help
   request can be open at a time. While the request is open, the timer MUST pause, the questions MUST be
-  hidden, the page MUST show that the help request is open and the timer is paused, with the reason,
-  and no signals (FR-006 to FR-008) MUST be recorded. The request itself MUST be recorded. There is no
+  hidden, the page MUST show that the help request is open, with the reason and the timer state
+  message (FR-024), and no signals (FR-006 to FR-008) MUST be recorded. The request itself MUST be recorded. There is no
   maximum length for a help request.
 - **FR-011** (US4, REQ-11): System MUST record each pause with the reason the student gave and its
   length, and MUST show it to the instructor in the student's exam record and in the context of the
@@ -328,6 +376,27 @@ confirms the start page and before the exam ends.
   FR-010 and FR-021 apply to the reload as to any other page leave.
 - **FR-023** (US7, REQ-17, REQ-18): When the deadline passes without an explanation, System MUST still let
   the instructor refer the flag, and the referral document MUST state that no explanation was given.
+
+**Help requests with the keyboard and a screen reader**
+
+FR-024 to FR-027 come from change request A4-CR-2. They add to FR-010 and FR-011 without changing
+them, and they do not change what the student does to request help with the mouse.
+
+- **FR-024** (US8, REQ-10; A4-CR-2 R-1): When the timer pauses (a help request opens) or resumes (the
+  help request closes), System MUST show a message saying the timer is paused or that it is running,
+  within 1 s of the action. Screen readers MUST read the message without the student pressing any key,
+  also when focus moves (FR-026, FR-027). The "running" message MUST be read before or together with the
+  question that focus returns to. The remaining time MUST NOT be read out as it changes each second.
+- **FR-025** (US8, REQ-10; A4-CR-2 R-2): From the answer field of any question, the student MUST be able
+  to move keyboard focus to the reason choices in at most 3 key presses (each Tab, Shift+Tab, arrow key
+  or shortcut counts as 1), and the count MUST NOT grow with the question number. The tab order through
+  the questions and answer fields does not change.
+- **FR-026** (US8, REQ-10; A4-CR-2 R-2): When a help request opens, System MUST move keyboard focus to
+  the control that closes the help request, so that pressing Enter with no other key first closes it.
+- **FR-027** (US8, REQ-10; A4-CR-2 R-2): When a help request closes, System MUST move keyboard focus to
+  the answer field of the question the student was last working on before asking for help (the question
+  whose answer field or Submit button last had focus). Answers typed before the help request are still
+  in their fields.
 
 ### Flag States
 
@@ -402,8 +471,9 @@ table is refused with a message.
 
 ### Measurable Outcomes
 
-- **SC-001**: All 20 acceptance scenarios (REQ-01 to REQ-19, with REQ-08 having two) and all 4 edge cases
-  pass as automated tests.
+- **SC-001**: All 25 acceptance scenarios (20 for REQ-01 to REQ-19, with REQ-08 having two, and 5 for
+  A4-CR-2) and all 5 edge cases pass as automated tests. What a screen reader reads is checked by hand
+  (SC-007).
 - **SC-002**: A student can go from opening the exam to the first question in under 1 minute, with their
   correct end time shown before they confirm.
 - **SC-003**: In 100% of reload tests during an exam, no typed answer is lost.
@@ -411,6 +481,20 @@ table is refused with a message.
 - **SC-005**: In 100% of tests, a student with several signals has exactly one flag for the exam.
 - **SC-006**: An instructor can take a flag from new to referred, and the integrity office can open the
   resulting document, in under 5 minutes using only the prototype.
+
+SC-007 to SC-010 come from A4-CR-2 AC-1 to AC-4. They are measured on desktop Chrome on macOS with
+the mock exam data (3 questions), keyboard only, with VoiceOver on, 5 tries per question.
+
+- **SC-007** (AC-1): In 5 of 5 tries from question 2, for both pause and resume, the timer message
+  appears within 1 s of the key press and VoiceOver reads it without any extra key press. Minimum
+  acceptable: within 2 s.
+- **SC-008** (AC-2): From the answer field of each question, focus reaches the reason choices in at most
+  3 key presses. Minimum acceptable: at most 5, with the count not growing with the question number.
+- **SC-009** (AC-3): In every try from each question, focus is on the control that closes the help
+  request right after it opens, and Enter alone closes it. Minimum acceptable: focus is inside the help
+  request content and the close control is at most 1 key press away.
+- **SC-010** (AC-4): In every try from each question, focus is on that question's answer field right
+  after the help request closes. Minimum acceptable: on that question's answer field or Submit button.
 
 ## Assumptions
 
@@ -424,6 +508,8 @@ table is refused with a message.
 - Mock data includes a flag whose explanation deadline has already passed without an explanation, and
   a flag that has been explained, so referral (REQ-17) and the deadline edge case can be shown without
   waiting 3 days.
+- When a help request closes and the student had not worked on any question before opening it, focus
+  goes to the answer field of question 1 (FR-027).
 
 ### Out of scope
 
