@@ -1,17 +1,16 @@
-# Feature Specification: Fair Exam Prototype V2
+# Feature Specification: Fair Exam Prototype
 
 **Feature Branch**: `main` (no feature branch)
 
-**Created**: 2026-11-17
+**Created**: 2026-11-16
 
-**Status**: Draft
+**Status**: Current
 
 **Input**: User description: "A fair online exam prototype. Use docs/goal-model.md sections 1 to 4 as the source of truth: REQ-01 to REQ-19, the acceptance scenarios, assumptions, dependencies, edge cases and decisions exactly as written there."
 
 Source: [docs/goal-model.md](../../docs/goal-model.md) (Version 2), sections 1 to 4. Where this spec and
-the goal model differ, the goal model wins. This spec replaces the V1 spec in
-[../001-fair-exam-prototype/spec.md](../001-fair-exam-prototype/spec.md); V1 clarifications that the
-goal model does not state are not carried over.
+the goal model differ, the goal model wins. This is the single current spec for the prototype; it
+states every rule in force.
 
 Users: student, instructor, integrity office.
 
@@ -231,41 +230,55 @@ Each FR cites its user story (US) and its requirement from `docs/goal-model.md` 
 
 **Taking the exam**
 
-- **FR-001** (US1, REQ-01): System MUST apply a student's approved extra time automatically, so that a
-  60-minute exam with 50% extra time ends 90 minutes after the start.
+- **FR-001** (US1, REQ-01): System MUST apply a student's approved extra time automatically. The end
+  time is the start time plus the exam length plus the student's extra time, plus the length of any
+  help requests (FR-010, FR-020). A 60-minute exam with 50% extra time ends 90 minutes after the start.
 - **FR-002** (US1, REQ-02): System MUST show, before the exam starts, one page with the rules, the
-  student's end time, the student's accommodations and what is detected, and MUST NOT start the exam
-  until the student confirms it.
+  student's end time, the student's accommodations and what is detected (leaving the exam page,
+  exiting fullscreen, pasting into an answer field, submitting an answer within 30 seconds of
+  returning), and MUST NOT start the exam until the student confirms it.
 - **FR-003** (US2, REQ-03): System MUST give each student their own numeric version of each question and
-  MUST record which version each student received.
+  MUST record which version each student received. A student's version of a question does not change
+  once given, including after a reload. The instructor MUST be able to see the versions each student
+  received in the student's exam record.
 - **FR-004** (US1, REQ-04): System MUST save answers while the student types and MUST restore them after
   a page reload or a dropped connection.
 
 **Detection during the exam**
 
+The signals in FR-006 to FR-008 are recorded only while the exam is running: after the student
+confirms the start page and before the exam ends.
+
 - **FR-005** (US3, REQ-05): System MUST ask the student to enter fullscreen when the exam starts after
   the student confirms the start page. Fullscreen is requested only; the computer is not blocked (C1).
+  If fullscreen is refused or not available, the exam still runs.
 - **FR-006** (US3, REQ-06): System MUST record a signal when the student leaves the exam page or exits
-  fullscreen.
+  fullscreen. One page leave, from leaving to returning, is one signal.
 - **FR-007** (US3, REQ-07): System MUST record a signal when the student pastes into an answer field.
 - **FR-008** (US3, REQ-08): System MUST record a signal when the student submits an answer within 30
   seconds of returning to the exam page, unless the student is returning from a connection loss or a help
   request. Submitting an answer means pressing the Submit button on that question; continuous saving
-  (FR-004) does not count as submitting. The 30-second threshold is fixed. This depends on knowing why the student left the page (D5).
+  (FR-004) does not count as submitting. The 30-second threshold is fixed. This depends on knowing why
+  the student left the page (D5).
 - **FR-009** (US3, REQ-09): The exam ends when the student chooses "Finish exam" or when the end time
   is reached, whichever comes first, including when the student is not on the exam page at that time.
-  When the exam ends, System MUST group students who gave the same incorrect answer to the same
-  question and MUST add the group as a signal to each of their flags. Any shared incorrect answer forms a
-  group.
+  When the exam ends, System MUST group students who gave the same incorrect answer (incorrect for each
+  student's own version) to the same question and MUST add the group as a signal to each of their
+  flags. Any shared incorrect answer forms a group: 2 or more students. Other students' answers come
+  from mock data. A student who ends the exam later with the same incorrect answer joins the existing
+  group. Each student gets the group signal at most once per group.
 
 **Help requests and pauses**
 
 - **FR-010** (US4, REQ-10): System MUST let the student request help from the exam page and MUST require
-  the student to pick or type a reason. While the request is open, the timer MUST pause, the questions
-  MUST be hidden and no signals (FR-006 to FR-008) MUST be recorded. The request itself MUST be recorded.
-  There is no maximum length for a help request.
+  the student to pick or type a reason; an empty reason is refused with a message. Only one help
+  request can be open at a time. While the request is open, the timer MUST pause, the questions MUST be
+  hidden, the page MUST show that the help request is open and the timer is paused, with the reason,
+  and no signals (FR-006 to FR-008) MUST be recorded. The request itself MUST be recorded. There is no
+  maximum length for a help request.
 - **FR-011** (US4, REQ-11): System MUST record each pause with the reason the student gave and its
-  length, and MUST show it to the instructor in the student's exam record.
+  length, and MUST show it to the instructor in the student's exam record and in the context of the
+  student's flag.
 
 **Flag review**
 
@@ -274,26 +287,31 @@ Each FR cites its user story (US) and its requirement from `docs/goal-model.md` 
   accommodations and pauses as context. Signal types are recorded separately (O4) and the context is
   shown on each flag (O2). If a signal is added to a flag that is no longer new, System MUST mark the
   flag "has new signals" for the instructor, MUST NOT change its review state, explanation or deadline,
-  and MUST clear the mark when the instructor opens the flag. A referral document already created is
-  not changed.
+  and MUST clear the mark when the instructor opens the flag. The mark is shown to the instructor only.
+  A referral document already created is not changed.
 - **FR-013** (US5, REQ-13): System MUST NOT show a flag to the student until the instructor has reviewed
   it (O3).
 - **FR-014** (US5, REQ-14): System MUST let the instructor dismiss a flag before or after the student
-  explains, and MUST NOT allow a dismissed flag to be referred. If the flag is dismissed after the
-  student was asked to explain, the student MUST still see it, marked as dismissed.
-- **FR-015** (US6, REQ-15): System MUST let the instructor ask the student to explain a flag, with a
-  deadline 3 days after the request. The student MUST see a flag only after this request, with its
-  signals and deadline.
-- **FR-016** (US6, REQ-16): System MUST let the student submit an explanation before the deadline and
-  MUST show the explanation to the instructor.
+  explains, and MUST NOT allow a dismissed flag to be referred. A referred flag cannot be dismissed. If
+  the flag is dismissed after the student was asked to explain, the student MUST still see it, with its
+  signals, marked as dismissed.
+- **FR-015** (US6, REQ-15): System MUST let the instructor ask the student to explain a flag the
+  instructor has kept, with a deadline 3 days after the request. The student MUST see a flag only after
+  this request, with what, when and why for each of its signals, and the deadline.
+- **FR-016** (US6, REQ-16): System MUST let the student submit an explanation up to the deadline and
+  MUST show the explanation to the instructor. An empty explanation is refused, and no explanation can
+  be submitted after the deadline.
 
 **Referral**
 
 - **FR-017** (US7, REQ-17): System MUST let the instructor refer a flag to the integrity office only after
   an explanation was requested and the student has explained or the deadline has passed. A flag that was
-  never sent for explanation MUST NOT be referable.
+  never sent for explanation MUST NOT be referable. The instructor MUST give a reason; an empty reason
+  is refused. A referred flag cannot be referred again.
 - **FR-018** (US7, REQ-18): A referral MUST create a document with the flag, its evidence, the student's
-  explanation and the instructor's reason.
+  explanation and the instructor's reason. The flag and evidence list every signal in the flag with
+  what, when and why, its technical event ("connection lost") where there is one, and the other members
+  of any answer group. The document is created once, at referral, and does not change afterwards.
 - **FR-019** (US7, REQ-19): System MUST let the integrity office view referral documents and MUST NOT let
   it edit them.
 
@@ -303,12 +321,29 @@ Each FR cites its user story (US) and its requirement from `docs/goal-model.md` 
   the end time later by the length of the pause.
 - **FR-021** (US3, REQ-06, REQ-08): System MUST record when the student's device goes offline and comes
   back online during the exam. When a connection drop makes the student leave the exam page (the leave
-  overlaps an offline period), System
-  MUST mark the page leave as a connection loss and MUST NOT record a fast answer after returning.
+  overlaps an offline period), System MUST mark the page leave as a connection loss ("connection lost"
+  on the flag) and MUST NOT record a fast answer after returning.
 - **FR-022** (US1, REQ-04; US3, REQ-06): When the student reloads the page during the exam, System MUST
-  restore the answers, keep the timer running and record a page-leave signal.
+  restore the answers, keep the timer running and record exactly one page-leave signal for the reload.
+  FR-010 and FR-021 apply to the reload as to any other page leave.
 - **FR-023** (US7, REQ-17, REQ-18): When the deadline passes without an explanation, System MUST still let
   the instructor refer the flag, and the referral document MUST state that no explanation was given.
+
+### Flag States
+
+A flag starts as `new` when the student's first signal is recorded (FR-012). Any action not in this
+table is refused with a message.
+
+| From | Action (role) | To | Condition |
+|---|---|---|---|
+| new | Keep (instructor) | kept | FR-013 |
+| new, kept, explanation requested, explained | Dismiss (instructor) | dismissed | FR-014 |
+| kept | Ask for explanation (instructor) | explanation requested | Sets the deadline 3 days later (FR-015) |
+| explanation requested | Submit explanation (student) | explained | At or before the deadline (FR-016) |
+| explained | Refer with a reason (instructor) | referred | FR-017 |
+| explanation requested | Refer with a reason (instructor) | referred | After the deadline (FR-017, FR-023) |
+
+`dismissed` and `referred` are final.
 
 ### Decisions on Overlapping and Conflicting Requirements
 
@@ -342,21 +377,22 @@ Each FR cites its user story (US) and its requirement from `docs/goal-model.md` 
 
 ### Key Entities
 
-- **Exam**: the one mock exam; has a length, rules and questions.
-- **Student**: a mock student; has approved extra time (or none).
+- **Exam**: the one mock exam; has a length, rules, the list of help reasons to pick from, and 3
+  questions.
+- **Student**: a mock student; has approved extra time (or none). Some mock students can take the exam
+  live; the others have answers from mock data.
 - **Question version**: the numeric version of a question given to one student; records which student
   received it.
-- **Answer**: a student's saved answer to a question version.
+- **Answer**: a student's saved answer to a question version, and when it was submitted.
 - **Signal**: a recorded event (page leave or fullscreen exit, paste, fast answer after return, shared
   incorrect answer group) with its time, reason and student.
 - **Offline period**: when the student's device went offline and came back online during the exam; used
   to mark a page leave as a connection loss.
 - **Pause**: a help request with the student's reason, start and length.
 - **Flag**: one per student per exam; collects all of that student's signals plus context; has a review
-  state (new, kept, dismissed, explanation requested, explained, referred) and a "has new signals"
-  mark.
-- **Answer group**: students with the same incorrect answer to one question; added as a signal to each
-  member's flag.
+  state (see Flag States) and a "has new signals" mark.
+- **Answer group**: 2 or more students with the same incorrect answer to one question; added as a signal
+  to each member's flag.
 - **Explanation request**: a request on a flag with a deadline 3 days later and the student's
   explanation, if submitted.
 - **Referral document**: created on referral; holds the flag, evidence, explanation (or a statement that
@@ -382,13 +418,18 @@ Each FR cites its user story (US) and its requirement from `docs/goal-model.md` 
 - Users switch roles with a selector; there is no login.
 - The student has 3 days to explain after the instructor asks.
 - The response-time threshold is 30 seconds.
+- Help requests are the only kind of pause.
 - There is no maximum length for a help request. Alan needs to confirm one.
 - Any shared incorrect answer forms a group. Alan needs to clarify what makes a shared answer suspicious.
+- Mock data includes a flag whose explanation deadline has already passed without an explanation, and
+  a flag that has been explained, so referral (REQ-17) and the deadline edge case can be shown without
+  waiting 3 days.
 
 ### Out of scope
 
 Goals left out of the sprint in `docs/goal-model.md` section 0 are not built:
 
+- Login and real user accounts
 - The integrity office process after a referral: screening, due process, decision, appeal (G-73, G-83,
   G-90, G-91); conflicts C5 and C6 stay open
 - Recording retention and the full evidence record (G-101, G-92); conflict C7 stays open
