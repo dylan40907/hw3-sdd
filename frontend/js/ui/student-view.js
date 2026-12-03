@@ -9,6 +9,7 @@ import {
 } from '../rules/signals.js';
 import { requestFullscreen, attachExamEvents } from './exam-events.js';
 import { escapeHtml, formatClock, formatDateTime, formatRemaining } from './format.js';
+import { HELP_SHORTCUT, isHelpShortcut, timerStatusText } from './help-access.js';
 
 // What the student has picked or typed for a help request but not sent yet. It lives outside the
 // rendered HTML so a re-render (for example after a signal) does not clear it (FR-010).
@@ -19,16 +20,55 @@ function draftFor(studentId) {
   return helpDraft;
 }
 
+// The question the student last worked on, so focus can return there after a help request (R-2).
+let place = { studentId: null, questionId: null };
+
+function placeFor(studentId) {
+  if (place.studentId !== studentId) place = { studentId, questionId: null };
+  return place;
+}
+
+// Where focus goes after the next exam render: 'close-help' after a help request opens,
+// 'question' after it closes (R-2). Cleared right after the update that sets it.
+let pendingFocus = null;
+
+// The student view root, used by the keyboard shortcut.
+let viewEl = null;
+
 export function helpFormHtml(helpReasons, draft) {
   return `
       <div class="actions help-form">
-        <select data-help-reason aria-label="Reason for help">
+        <select data-help-reason aria-label="Reason for help" aria-keyshortcuts="${HELP_SHORTCUT}">
           <option value="">Pick a reason</option>
           ${helpReasons.map((r) => `<option value="${escapeHtml(r)}"${r === draft.picked ? ' selected' : ''}>${escapeHtml(r)}</option>`).join('')}
         </select>
         <input type="text" data-help-text placeholder="or type a reason" aria-label="Type a reason for help" value="${escapeHtml(draft.typed)}">
         <button class="secondary" data-action="open-help">Request help</button>
       </div>`;
+}
+
+// Alt+H (Option+H) goes to the reason choices from any question, or to the close control
+// while a help request is open (R-2).
+function onHelpShortcut(event) {
+  if (!isHelpShortcut(event) || !viewEl) return;
+  const target = viewEl.querySelector('[data-help-reason]') || viewEl.querySelector('[data-action="close-help"]');
+  if (!target) return;
+  event.preventDefault();
+  target.focus();
+}
+
+function focusQuestion(el, studentId, { announce = false } = {}) {
+  const qid = placeFor(studentId).questionId;
+  const input = (qid && el.querySelector(`input[data-question-id="${qid}"]`))
+    || el.querySelector('input[data-question-id]');
+  if (!input) return;
+  if (announce) {
+    // Right after a help request closes, the "running" message is read together with the
+    // question (AC-1, AC-4). It is removed on blur so later visits to the field stay quiet.
+    input.setAttribute('aria-describedby', 'timer-status');
+    input.addEventListener('blur', () => input.removeAttribute('aria-describedby'), { once: true });
+  }
+  input.focus();
 }
 
 let detachEvents = null;
@@ -45,7 +85,8 @@ function startExamEvents(ctx) {
   if (attachedFor === studentId) return;
   stopExamEvents();
   attachedFor = studentId;
-  detachEvents = attachExamEvents({
+  document.addEventListener('keydown', onHelpShortcut);
+  const detachSignals = attachExamEvents({
     doc: document,
     win: window,
     onEvent: (event) => {
@@ -64,6 +105,10 @@ function startExamEvents(ctx) {
       }, { render: false });
     },
   });
+  detachEvents = () => {
+    detachSignals();
+    document.removeEventListener('keydown', onHelpShortcut);
+  };
 }
 
 function currentStudent(state) {
@@ -153,12 +198,13 @@ function renderExam(el, ctx) {
         <p>Nothing is detected while the help request is open. Close it to go back to the questions.</p>
         <button data-action="close-help">Close help request</button>
       </div>` : `
+      <p class="muted shortcut-hint">From any question, press Option+H (Alt+H) to go to the help reasons. Press Escape there to go back to your question.</p>
       ${helpFormHtml(exam.helpReasons, draftFor(state.currentStudentId))}
       <div data-questions>
         ${exam.questions.map((q, i) => {
           const answer = session.answers[q.id];
           return `
-          <div class="question">
+          <div class="question" data-question="${q.id}">
             <p><strong>Question ${i + 1}.</strong> ${escapeHtml(questionText(q, session.versions[q.id]?.params))}</p>
             <input type="text" inputmode="decimal" data-question-id="${q.id}" value="${escapeHtml(answer?.value ?? '')}" aria-label="Answer to question ${i + 1}">
             <button class="secondary" data-submit="${q.id}">Submit</button>
@@ -172,21 +218,41 @@ function renderExam(el, ctx) {
   const helpButton = el.querySelector('[data-action="open-help"]') || el.querySelector('[data-action="close-help"]');
   helpButton.onclick = () => {
     if (open) {
+      pendingFocus = 'question';
       ctx.update((st) => withSession(st, (s) => closePause(s, ctx.now())));
+      pendingFocus = null;
       return;
     }
     // The typed reason is used when there is one; otherwise the picked one (FR-010).
     const typed = el.querySelector('[data-help-text]').value.trim();
     const reason = typed || el.querySelector('[data-help-reason]').value;
+    pendingFocus = 'close-help';
     const opened = ctx.update((st) => withSession(st, (s) => openPause(s, ctx.now(), reason)));
+    pendingFocus = null;
     if (opened) helpDraft = { studentId: state.currentStudentId, picked: '', typed: '' };
   };
-  if (!hidden) {
-    const draft = draftFor(state.currentStudentId);
-    el.querySelector('[data-help-reason]').addEventListener('change', (e) => { draft.picked = e.target.value; });
-    el.querySelector('[data-help-text]').addEventListener('input', (e) => { draft.typed = e.target.value; });
+
+  // Keep the student's place across a help request (R-2, AC-3, AC-4).
+  const focusAfterRender = pendingFocus;
+  pendingFocus = null;
+  if (hidden) {
+    if (focusAfterRender === 'close-help') helpButton.focus();
+    return;
   }
-  if (hidden) return;
+
+  const draft = draftFor(state.currentStudentId);
+  el.querySelector('[data-help-reason]').addEventListener('change', (e) => { draft.picked = e.target.value; });
+  el.querySelector('[data-help-text]').addEventListener('input', (e) => { draft.typed = e.target.value; });
+  el.querySelector('.help-form').addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    focusQuestion(el, state.currentStudentId);
+  });
+  el.querySelector('[data-questions]').addEventListener('focusin', (e) => {
+    const question = e.target.closest('[data-question]');
+    if (question) placeFor(state.currentStudentId).questionId = question.dataset.question;
+  });
+  if (focusAfterRender === 'question') focusQuestion(el, state.currentStudentId, { announce: true });
 
   for (const button of el.querySelectorAll('[data-submit]')) {
     button.onclick = () => {
@@ -252,21 +318,39 @@ function renderMyFlags(el, ctx) {
   }
 }
 
+// The timer state message is a live region that stays in the page across re-renders, so a screen
+// reader announces each change. Its text changes only when the timer pauses or resumes (R-1).
+function setTimerStatus(el, text, paused) {
+  const status = el.querySelector(':scope > [data-timer-status]');
+  status.classList.toggle('paused', paused);
+  if (status.textContent !== text) status.textContent = text;
+}
+
 export function renderStudentView(el, ctx) {
-  el.innerHTML = '<div data-main></div><div data-my-flags></div>';
-  const main = el.querySelector('[data-main]');
+  viewEl = el;
+  if (!el.querySelector(':scope > [data-timer-status]')) {
+    el.innerHTML = `
+      <p id="timer-status" class="timer-status" data-timer-status role="status" aria-live="polite" aria-atomic="true"></p>
+      <div data-main></div><div data-my-flags></div>`;
+  }
+  const main = el.querySelector(':scope > [data-main]');
   const session = sessionOf(ctx.state);
   if (!session || session.startedAt === null) {
     stopExamEvents();
+    setTimerStatus(el, '', false);
     renderStartPage(main, ctx);
   } else if (session.endedAt !== null || !isRunning(session, ctx.now())) {
     stopExamEvents();
+    setTimerStatus(el, '', false);
     renderEnded(main, ctx);
   } else {
     startExamEvents(ctx);
+    // Set before renderExam moves focus, so the message is queued no later than the focus change.
+    const paused = questionsHidden(session);
+    setTimerStatus(el, timerStatusText(paused), paused);
     renderExam(main, ctx);
   }
-  renderMyFlags(el.querySelector('[data-my-flags]'), ctx);
+  renderMyFlags(el.querySelector(':scope > [data-my-flags]'), ctx);
 }
 
 export function tickStudentView(el, ctx) {

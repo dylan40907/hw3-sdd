@@ -100,3 +100,9 @@ dt { font-weight: 600; }
 dd { margin: 0; }
 
 .help-form select, .help-form input { padding: 6px; font-size: 1rem; }
+.shortcut-hint { font-size: 0.9rem; margin: 12px 0 0; }
+
+/* Timer state message (A4-CR-2, R-1). Kept in the layout when empty so the live region stays rendered. */
+.timer-status { margin: 0 0 16px; font-weight: 600; color: var(--ok); }
+.timer-status:empty { margin: 0; }
+.timer-status.paused { color: var(--warn); }
