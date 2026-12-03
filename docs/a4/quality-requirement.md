@@ -142,7 +142,7 @@ After the redraw, Chrome continues Tab from where the removed element was, which
 | The message appears within 1 s (target) and 2 s (minimum) (AC-1) | 1 s is the usual limit for a user to feel the system responded at once. | Jordan still finds a 1 s message too slow. |
 | 5 tries per check (AC-1, AC-3, AC-4) | Focus and screen reader timing can vary between tries. | Results still differ after 5 tries, so more tries are needed to judge whether the behavior is reliable. |
 | At most 3 key presses (target) and 5 (minimum) to reach the reason choices (AC-2) | V2 already takes 3 from question 1, so 3 is a realistic count; the target asks for the same from every question. | A longer exam cannot reach 3 without hurting the layout. |
-| VoiceOver with Chrome on macOS stands in for Jordan's screen reader | Neither interview names Jordan's screen reader, and the team has no Windows computer. | The page behaves differently with NVDA or JAWS. |
+| VoiceOver with Chrome on macOS stands in for Jordan's screen reader | Neither interview names Jordan's screen reader. Ashley measures on a Mac with VoiceOver. Dylan only has a Windows laptop, so his manual checks use NVDA with Chrome on Windows, and he records this in his evidence file. | The page behaves differently with NVDA or JAWS than with VoiceOver. |
 | 3 questions are enough to measure the change | AC-2 already requires the count not to grow with the question number. | A longer exam shows a problem that 3 questions do not. |
 
 ## 6. Trade-off
