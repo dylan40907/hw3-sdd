@@ -100,3 +100,7 @@ dt { font-weight: 600; }
 dd { margin: 0; }
 
 .help-form select, .help-form input { padding: 6px; font-size: 1rem; }
+
+.timer-state { font-weight: 600; color: var(--ok); margin: 4px 0 0; }
+.timer-state.paused { color: var(--warn); }
+.shortcut-hint { color: var(--muted); font-size: 0.9rem; margin: 12px 0 0; }

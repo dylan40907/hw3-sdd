@@ -1,6 +1,6 @@
 import { newSession, startPageSummary, confirm, startExam } from '../rules/start-page.js';
 import {
-  remainingMs, endTime, finishExam, openPause, closePause, openPauseOf, questionsHidden,
+  remainingMs, endTime, finishExam, openPause, closePause, openPauseOf,
 } from '../rules/timer.js';
 import { studentFlags, flagView, submitExplanation } from '../rules/flags.js';
 import { saveAnswer, openQuestion } from '../rules/versions.js';
@@ -9,6 +9,37 @@ import {
 } from '../rules/signals.js';
 import { requestFullscreen, attachExamEvents } from './exam-events.js';
 import { escapeHtml, formatClock, formatDateTime, formatRemaining } from './format.js';
+
+export const FINISH_CONFIRM_TEXT = 'Finish the exam now? You cannot change your answers afterwards.';
+export const HELP_SHORTCUT_TEXT = 'Keyboard: press Alt+H (Option+H on a Mac) from any question to go to the help reasons.';
+const TIMER_PAUSED = 'Timer paused. Your help request is open.';
+const TIMER_RUNNING = 'Timer running.';
+
+// The message saying whether the timer is paused or running (FR-024).
+export function timerStateText(session) {
+  return openPauseOf(session) ? TIMER_PAUSED : TIMER_RUNNING;
+}
+
+// A typed reason is used over a picked one (FR-010).
+export function helpReasonFrom(typed, picked) {
+  return String(typed ?? '').trim() || String(picked ?? '');
+}
+
+// "Finish exam" ends the exam only after the student confirms (FR-009).
+export function finishIfConfirmed(session, now, ask) {
+  return ask(FINISH_CONFIRM_TEXT) ? finishExam(session, now) : session;
+}
+
+// Alt+H (Option+H on a Mac). Matched on the physical key, because Option+H on a Mac reports "˙" as
+// the key. Ctrl and Cmd combinations are left to the browser and the screen reader (FR-025).
+export function isHelpShortcut(event) {
+  return Boolean(event.altKey) && !event.ctrlKey && !event.metaKey && event.code === 'KeyH';
+}
+
+// The question whose answer field gets focus when a help request closes (FR-027).
+export function questionAfterHelp(exam, questionId) {
+  return exam.questions.some((q) => q.id === questionId) ? questionId : exam.questions[0].id;
+}
 
 // What the student has picked or typed for a help request but not sent yet. It lives outside the
 // rendered HTML so a re-render (for example after a signal) does not clear it (FR-010).
@@ -19,10 +50,22 @@ function draftFor(studentId) {
   return helpDraft;
 }
 
+// The question whose answer field or Submit button last had focus (FR-027).
+let currentQuestion = { studentId: null, questionId: null };
+
+function currentQuestionFor(studentId) {
+  return currentQuestion.studentId === studentId ? currentQuestion.questionId : null;
+}
+
+// Where focus goes after the next exam render: the close control after a help request opens, or a
+// question's answer field after it closes (FR-026, FR-027).
+let pendingFocus = null;
+
 export function helpFormHtml(helpReasons, draft) {
   return `
+      <p class="shortcut-hint" data-help-shortcut>${escapeHtml(HELP_SHORTCUT_TEXT)}</p>
       <div class="actions help-form">
-        <select data-help-reason aria-label="Reason for help">
+        <select data-help-reason aria-label="Reason for help" aria-keyshortcuts="Alt+H">
           <option value="">Pick a reason</option>
           ${helpReasons.map((r) => `<option value="${escapeHtml(r)}"${r === draft.picked ? ' selected' : ''}>${escapeHtml(r)}</option>`).join('')}
         </select>
@@ -40,12 +83,21 @@ export function stopExamEvents() {
   attachedFor = null;
 }
 
+// Alt+H moves focus to the reason list while the questions are shown (FR-025).
+function onHelpShortcut(event) {
+  if (!isHelpShortcut(event)) return;
+  const reasons = document.querySelector('#student-view [data-help-reason]');
+  if (!reasons) return;
+  event.preventDefault();
+  reasons.focus();
+}
+
 function startExamEvents(ctx) {
   const studentId = ctx.state.currentStudentId;
   if (attachedFor === studentId) return;
   stopExamEvents();
   attachedFor = studentId;
-  detachEvents = attachExamEvents({
+  const detachExam = attachExamEvents({
     doc: document,
     win: window,
     onEvent: (event) => {
@@ -64,6 +116,11 @@ function startExamEvents(ctx) {
       }, { render: false });
     },
   });
+  document.addEventListener('keydown', onHelpShortcut);
+  detachEvents = () => {
+    detachExam();
+    document.removeEventListener('keydown', onHelpShortcut);
+  };
 }
 
 function currentStudent(state) {
@@ -87,11 +144,8 @@ function questionText(question, params) {
   return question.template.replace(/\{(\w+)\}/g, (_, key) => params[key]);
 }
 
-function renderStartPage(el, ctx) {
-  const { state, exam } = ctx;
-  const student = currentStudent(state);
-  const summary = startPageSummary(exam, student, ctx.now());
-  el.innerHTML = `
+export function startPageHtml(exam, student, summary) {
+  return `
     <div class="panel">
       <h2>${escapeHtml(exam.title)}</h2>
       <p>${student.name}, read this page before you start.</p>
@@ -105,8 +159,16 @@ function renderStartPage(el, ctx) {
       <h3>What is detected</h3>
       <p>No camera or microphone is used. The exam records:</p>
       <ul>${summary.detected.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>
+      <h3>Keyboard</h3>
+      <p data-help-shortcut>${escapeHtml(HELP_SHORTCUT_TEXT)}</p>
       <div class="actions"><button data-action="confirm">I have read this page. Start the exam</button></div>
     </div>`;
+}
+
+function renderStartPage(el, ctx) {
+  const { state, exam } = ctx;
+  const student = currentStudent(state);
+  el.innerHTML = startPageHtml(exam, student, startPageSummary(exam, student, ctx.now()));
   el.querySelector('[data-action="confirm"]').onclick = () => onConfirm(ctx);
 }
 
@@ -135,25 +197,25 @@ function renderEnded(el, ctx) {
     </div>`;
 }
 
-function renderExam(el, ctx) {
-  const { state, exam } = ctx;
-  const session = sessionOf(state);
-  const t = ctx.now();
+// The timer state line comes right after the countdown. While a help request is open it says the
+// timer is paused and names the close control (aria-labelledby), so a screen reader reads it when
+// focus moves there (FR-024, FR-026). The countdown is not a live region.
+export function examPanelHtml(exam, session, now, draft) {
   const open = openPauseOf(session);
-  const hidden = questionsHidden(session);
-  el.innerHTML = `
+  return `
     <div class="panel">
       <h2>${escapeHtml(exam.title)}</h2>
-      <p>Time left: <span class="timer" data-timer>${formatRemaining(remainingMs(session, t))}</span>
-        <span class="muted">(ends at <span data-end>${formatClock(endTime(session, t))}</span>)</span></p>
-      ${hidden ? `
+      <p>Time left: <span class="timer" data-timer>${formatRemaining(remainingMs(session, now))}</span>
+        <span class="muted">(ends at <span data-end>${formatClock(endTime(session, now))}</span>)</span></p>
+      <p class="timer-state${open ? ' paused' : ''}" id="timer-state" data-timer-state>${timerStateText(session)}</p>
+      ${open ? `
       <div class="panel" data-help-panel>
-        <h3>Help request open, timer paused</h3>
+        <h3>Help request open</h3>
         <p>Reason: ${escapeHtml(open.reason)}</p>
         <p>Nothing is detected while the help request is open. Close it to go back to the questions.</p>
-        <button data-action="close-help">Close help request</button>
+        <button id="close-help" data-action="close-help" aria-labelledby="timer-state close-help">Close help request</button>
       </div>` : `
-      ${helpFormHtml(exam.helpReasons, draftFor(state.currentStudentId))}
+      ${helpFormHtml(exam.helpReasons, draft)}
       <div data-questions>
         ${exam.questions.map((q, i) => {
           const answer = session.answers[q.id];
@@ -168,25 +230,61 @@ function renderExam(el, ctx) {
       </div>
       <div class="actions"><button data-action="finish">Finish exam</button></div>`}
     </div>`;
+}
 
-  const helpButton = el.querySelector('[data-action="open-help"]') || el.querySelector('[data-action="close-help"]');
-  helpButton.onclick = () => {
-    if (open) {
-      ctx.update((st) => withSession(st, (s) => closePause(s, ctx.now())));
-      return;
-    }
-    // The typed reason is used when there is one; otherwise the picked one (FR-010).
-    const typed = el.querySelector('[data-help-text]').value.trim();
-    const reason = typed || el.querySelector('[data-help-reason]').value;
-    const opened = ctx.update((st) => withSession(st, (s) => openPause(s, ctx.now(), reason)));
-    if (opened) helpDraft = { studentId: state.currentStudentId, picked: '', typed: '' };
-  };
-  if (!hidden) {
-    const draft = draftFor(state.currentStudentId);
-    el.querySelector('[data-help-reason]').addEventListener('change', (e) => { draft.picked = e.target.value; });
-    el.querySelector('[data-help-text]').addEventListener('input', (e) => { draft.typed = e.target.value; });
+// Moves focus once after a help request opens or closes (FR-026, FR-027). After closing, the answer
+// field is named with "Timer running." first until it loses focus, so a screen reader reads the
+// message before the question (FR-024).
+function applyPendingFocus(el, studentId, session) {
+  const pending = pendingFocus;
+  pendingFocus = null;
+  if (!pending || pending.studentId !== studentId) return;
+  if (pending.closeControl) {
+    el.querySelector('[data-action="close-help"]')?.focus();
+    return;
   }
-  if (hidden) return;
+  const input = el.querySelector(`input[data-question-id="${pending.questionId}"]`);
+  if (!input) return;
+  const label = input.getAttribute('aria-label');
+  input.setAttribute('aria-label', `${timerStateText(session)} ${label}`);
+  input.addEventListener('blur', () => input.setAttribute('aria-label', label), { once: true });
+  input.focus();
+  input.setSelectionRange(input.value.length, input.value.length);
+}
+
+function renderExam(el, ctx) {
+  const { state, exam } = ctx;
+  const session = sessionOf(state);
+  const studentId = state.currentStudentId;
+  const open = openPauseOf(session);
+  el.innerHTML = examPanelHtml(exam, session, ctx.now(), draftFor(studentId));
+
+  if (open) {
+    el.querySelector('[data-action="close-help"]').onclick = () => {
+      pendingFocus = { studentId, questionId: questionAfterHelp(exam, open.questionId) };
+      const closed = ctx.update((st) => withSession(st, (s) => closePause(s, ctx.now())));
+      if (!closed) pendingFocus = null;
+    };
+    applyPendingFocus(el, studentId, session);
+    return;
+  }
+
+  el.querySelector('[data-action="open-help"]').onclick = () => {
+    const reason = helpReasonFrom(el.querySelector('[data-help-text]').value, el.querySelector('[data-help-reason]').value);
+    const questionId = currentQuestionFor(studentId);
+    pendingFocus = { studentId, closeControl: true };
+    const opened = ctx.update((st) => withSession(st, (s) => openPause(s, ctx.now(), reason, questionId)));
+    if (opened) helpDraft = { studentId, picked: '', typed: '' };
+    else pendingFocus = null;
+  };
+  const draft = draftFor(studentId);
+  el.querySelector('[data-help-reason]').addEventListener('change', (e) => { draft.picked = e.target.value; });
+  el.querySelector('[data-help-text]').addEventListener('input', (e) => { draft.typed = e.target.value; });
+
+  el.addEventListener('focusin', (e) => {
+    const questionId = e.target.dataset?.questionId || e.target.dataset?.submit;
+    if (questionId) currentQuestion = { studentId, questionId };
+  });
 
   for (const button of el.querySelectorAll('[data-submit]')) {
     button.onclick = () => {
@@ -195,8 +293,9 @@ function renderExam(el, ctx) {
     };
   }
   el.querySelector('[data-action="finish"]').onclick = () => {
-    if (!window.confirm('Finish the exam now? You cannot change your answers afterwards.')) return;
-    ctx.update((st) => withSession(st, (s) => finishExam(s, ctx.now())));
+    const current = sessionOf(ctx.state);
+    const next = finishIfConfirmed(current, ctx.now(), (text) => window.confirm(text));
+    if (next !== current) ctx.update((st) => withSession(st, () => next));
   };
 
   for (const input of el.querySelectorAll('input[data-question-id]')) {
@@ -207,6 +306,7 @@ function renderExam(el, ctx) {
       el.querySelector(`[data-status="${qid}"]`).textContent = 'Saved';
     });
   }
+  applyPendingFocus(el, studentId, session);
 }
 
 function renderMyFlags(el, ctx) {

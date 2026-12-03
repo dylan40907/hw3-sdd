@@ -32,11 +32,12 @@ export function finishExam(session, now) {
 }
 
 // The student must pick or type a reason; it is stored on the pause (FR-010, FR-011).
-export function openPause(session, now, reason) {
+// questionId is the question the student was working on; focus goes back to it on close (FR-027).
+export function openPause(session, now, reason, questionId = null) {
   if (openPauseOf(session)) return { ok: false, error: 'A help request is already open.' };
   const trimmed = String(reason ?? '').trim();
   if (!trimmed) return { ok: false, error: 'Pick or type a reason for the help request.' };
-  const pause = { id: `p${session.pauses.length + 1}`, reason: trimmed, from: now, to: null };
+  const pause = { id: `p${session.pauses.length + 1}`, reason: trimmed, questionId, from: now, to: null };
   return { ...session, pauses: [...session.pauses, pause] };
 }
 

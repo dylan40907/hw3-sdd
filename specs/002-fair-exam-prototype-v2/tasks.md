@@ -1,9 +1,9 @@
 ---
 
-description: "Task list for Fair Exam Prototype V2"
+description: "Task list for Fair Exam Prototype"
 ---
 
-# Tasks: Fair Exam Prototype V2
+# Tasks: Fair Exam Prototype
 
 **Input**: Design documents from `specs/002-fair-exam-prototype-v2/`
 
@@ -18,13 +18,13 @@ tests first and check they fail before implementing.
 **Traceability**: Every task cites the V2 FR IDs it implements or tests (Principle III).
 
 **Organization**: Tasks are grouped by user story, in priority order (P1: US1, US2, US3, US5;
-P2: US4, US6, US7). This is an edit of the V1 code in `frontend/`, not a rewrite: do not add files,
+P2: US4, US6, US7, then US8 for change request A4-CR-2 in Phase 11). This is an edit of the V1 code in `frontend/`, not a rewrite: do not add files,
 folders or dependencies, and do not touch code that is not named below (plan.md, Principle I).
 
 ## Format: `[ID] [P?] [Story] FR-IDs: Description`
 
 - **[P]**: Can run in parallel (different files, no dependencies on incomplete tasks)
-- **[Story]**: User story from spec.md (US1 to US7)
+- **[Story]**: User story from spec.md (US1 to US8)
 - All paths are relative to the repository root
 
 ## Shared conventions (apply to every task)
@@ -226,6 +226,46 @@ documents with no inputs
 
 ---
 
+## Phase 11: User Story 8 - Ask for help with the keyboard and a screen reader (Priority: P2, A4-CR-2)
+
+**Goal**: Timer state message read by screen readers, Alt+H to the reason choices, focus to the close
+control on open and back to the question on close (FR-024 to FR-027); the Finish confirmation and
+typed reason get tests (FR-009, FR-010)
+
+**Independent Test**: Keyboard only with VoiceOver, from question 2: Option+H, pick a reason, open help,
+Enter; check what is read and where focus is after each step ([quickstart.md](quickstart.md) 14 to 20)
+
+Keep `data-help-reason`, `data-action="open-help"`, `data-action="close-help"` and `data-question-id`
+on the same elements ([contracts/ui.md](contracts/ui.md)). Do not change the tab order or the mouse
+flow.
+
+- [X] T045 FR-001 to FR-023: Run `cd frontend && node --test` before any change and confirm every test passes
+
+### Tests for User Story 8 (write first, check they fail)
+
+- [X] T046 [US8] FR-027: In `frontend/tests/timer.test.js` add tests: `openPause(session, now, reason, 'q2')` stores `questionId: 'q2'` on the pause; without the fourth argument it stores `null`; `pauseLog` output is unchanged
+- [X] T047 [US8] FR-009, FR-010, FR-024 to FR-027: Create `frontend/tests/student-view.test.js` with tests that name their FR: (a) FR-009 `finishIfConfirmed` ends the exam only when `ask` returns true and asks `FINISH_CONFIRM_TEXT`; (b) FR-010 `helpReasonFrom` returns the trimmed typed reason over the picked one and the picked one when nothing is typed; (c) FR-024 `timerStateText` says "paused" while a pause is open and "running" otherwise, and `examPanelHtml` shows it in the `data-timer-state` line in both states; (d) FR-024 the countdown has no `aria-live` or `role="status"`; (e) FR-024 FR-026 the close control's `aria-labelledby` starts with the timer state line; (f) FR-025 `isHelpShortcut` is true for Alt+H (also when `key` is `˙`) and false for H alone, Ctrl+Alt+H, Cmd+Alt+H and Alt+J; (g) FR-025 `startPageHtml` and `examPanelHtml` both contain `HELP_SHORTCUT_TEXT`, and the reason list has `aria-keyshortcuts="Alt+H"`; (h) FR-025 the answer fields and Submit buttons appear in the same order with no new focusable element between them; (i) FR-027 `questionAfterHelp` returns the given question or `q1` for `null` or an unknown ID; (j) the measurement hooks are in the rendered HTML
+
+### Implementation for User Story 8
+
+- [X] T048 [US8] FR-027: In `frontend/js/rules/timer.js` add the `questionId = null` parameter to `openPause` and store it on the pause; make T046 pass
+- [X] T049 [US8] FR-009, FR-010: In `frontend/js/ui/student-view.js` export `FINISH_CONFIRM_TEXT`, `finishIfConfirmed(session, now, ask)` and `helpReasonFrom(typed, picked)` and use them in the Finish and Request help handlers (research.md R11)
+- [X] T050 [US8] FR-002, FR-010, FR-024, FR-025, FR-026: In `frontend/js/ui/student-view.js` move the start page and exam panel HTML into exported `startPageHtml(exam, student, summary)` and `examPanelHtml(exam, session, now, draft)`; add `timerStateText(session)` and the `data-timer-state` line (`id="timer-state"`); give the close control `id="close-help"` and `aria-labelledby="timer-state close-help"`; add `HELP_SHORTCUT_TEXT` to the start page ("Keyboard" section) and the help form, and `aria-keyshortcuts="Alt+H"` to the reason list (research.md R8, R9)
+- [X] T051 [US8] FR-025: In `frontend/js/ui/student-view.js` export `isHelpShortcut(event)` and add a `keydown` listener on `document` with the exam listeners (removed by `stopExamEvents`) that, for Alt+H while the reason list is on the page, prevents the default and focuses it
+- [X] T052 [US8] FR-026, FR-027: In `frontend/js/ui/student-view.js` track the current question with `focusin` on answer fields and Submit buttons (per student), pass it to `openPause`, export `questionAfterHelp(exam, questionId)`, and apply a pending focus after the exam render: the close control after opening; after closing, the answer field of `questionAfterHelp(exam, pause.questionId)` with the cursor at the end and the accessible name "Timer running. Answer to question N" until it loses focus (research.md R10); make T047 pass
+- [X] T053 [P] [US8] FR-024, FR-025: In `frontend/css/styles.css` add styles for the timer state line and the shortcut text
+
+### Checks for User Story 8
+
+- [X] T054 [US8] FR-001 to FR-027: Run `cd frontend && node --test`; confirm every test passes and each of FR-001 to FR-027 is named in at least one test (`grep -rhoE "FR-0[0-9]{2}" frontend/tests | sort -u`)
+- [X] T055 [US8] FR-024 to FR-027: Drive the app in headless Chrome from a script in the scratchpad directory (not in the repository): from each question press Alt+H and count presses, open a help request with Enter and record `document.activeElement` and its accessible name, press Enter and record focus and the answer value, read the `data-timer-state` text and its timing, and repeat the open and close with mouse clicks
+- [X] T056 FR-009, FR-010, FR-024 to FR-027: In `docs/traceability.md` add the A4-CR-2 rows (US8, FR-024 to FR-027, code and tests) to the V2 matrix and update the test count
+- [ ] T057 FR-024 to FR-027: Run [quickstart.md](quickstart.md) scenarios 14 to 20 with VoiceOver on macOS and measure AC-1 to AC-4 with the group's script (done by the team; this environment has no macOS or VoiceOver)
+
+**Checkpoint**: `node --test` passes; the hooks the measurement script uses are unchanged
+
+---
+
 ## Dependencies and Execution Order
 
 - **Phase 1** then **Phase 2** (blocks everything). Inside Phase 2: T002 → T003; T004 → T005 → T006; T007 → T008 (after T005); T009, T010, T011 [P] after T005.
@@ -235,6 +275,7 @@ documents with no inputs
 - **US4** (T029 to T034) depends on Phase 2 and on T020 (same `timer.js`). T029 then T030 before T031; T032 and T034 are [P]; T033 follows T031 and T032.
 - **US6** (T035) depends on US5 tests (same file `flags.test.js`). **US7** (T036, T037) depends on T008 and T024.
 - **Phase 10** after all stories. T041 waits for the user's confirmation.
+- **Phase 11** (US8, A4-CR-2) after Phase 10. T045, then T046 and T047 before T048 to T052; T048 before T052 (same pause field); T049 to T052 share `student-view.js` and run in order; T053 is [P]; T054 to T057 last.
 - Stories do not depend on each other for their rules logic, except as noted for shared files.
 
 ### Parallel opportunities

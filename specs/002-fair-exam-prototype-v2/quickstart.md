@@ -1,4 +1,4 @@
-# Quickstart: Fair Exam Prototype V2
+# Quickstart: Fair Exam Prototype
 
 ## Prerequisites
 
@@ -50,6 +50,8 @@ Done only after all tests pass and the user confirms (it pushes to the shared re
 | FR-008, FR-009, FR-012 to FR-016 (one flag, signals list, New signals mark, dismissed flag visible to student) | `tests/flags.test.js` |
 | FR-017, FR-018, FR-019, FR-023 | `tests/referral.test.js` |
 | FR-005, FR-006, FR-007, FR-021 (event wiring) | `tests/exam-events.test.js` |
+| FR-027 (pause stores the question) | `tests/timer.test.js` |
+| FR-009 (Finish confirmation), FR-010 (typed reason), FR-024 to FR-027, measurement hooks | `tests/student-view.test.js` |
 
 ## Manual validation scenarios
 
@@ -87,3 +89,28 @@ from V1; run them in `/v1/` and `/v2/` to compare.
     the page open on another tab past the end time, and check the groups form without returning.
 13. **Fast answer needs Submit (REQ-08)**: Come back to the page and type an answer within 30
     seconds without pressing Submit: no signal. Press Submit within 30 seconds: one signal.
+
+### Keyboard and screen reader (A4-CR-2)
+
+Run in desktop Chrome on macOS with VoiceOver on (Cmd+F5), keyboard only, as Student A. The A4-CR-2
+measurement script in the group repository automates the counts and focus checks.
+
+14. **Shortcut stated (FR-025)**: The start page has a "Keyboard" section naming Alt+H (Option+H on a
+    Mac). After starting, the same text is next to the reason list.
+15. **Reach the reasons (FR-025)**: Put focus in the answer field of question 1, 2 and 3 in turn and
+    press Option+H: focus is on the reason list each time (1 key press) and no character is typed into
+    the answer.
+16. **Open (FR-024, FR-026)**: From question 2, type an answer, press Option+H, pick a reason with the
+    arrow keys, Tab to "Request help" and press Enter. The page shows "Timer paused. Your help request
+    is open.", VoiceOver reads it with "Close help request, button", and pressing Enter alone closes the
+    request.
+17. **Close (FR-024, FR-027)**: After closing, the page shows "Timer running.", focus is in question 2's
+    answer field with the typed answer still there, and VoiceOver reads "Timer running." before or with
+    "Answer to question 2". The countdown is never read out while waiting.
+18. **No question yet (FR-027)**: Start the exam, press Option+H straight away and open and close a
+    help request: focus goes to question 1's answer field.
+19. **Mouse flow (FR-010)**: With the mouse, pick a reason, click "Request help" and "Close help
+    request": the same screens and clicks as before. After closing, the cursor is in the answer field of
+    the question you were on.
+20. **Finish exam (FR-009)**: Press "Finish exam" and cancel the confirmation: the exam continues.
+    Press it again and confirm: the exam ends.

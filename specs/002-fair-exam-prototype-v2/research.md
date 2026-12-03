@@ -1,9 +1,16 @@
-# Research: Fair Exam Prototype V2
+# Research: Fair Exam Prototype
 
-No NEEDS CLARIFICATION items remained in Technical Context. The stack decisions R1 to R5 of
-[V1 research](../001-fair-exam-prototype/research.md) (ES modules without a build, injected time,
-injected storage, `EventTarget` tests, merged leave detection) are kept unchanged. This file records
-only what V2 changes and why, so that nothing outside the spec is touched.
+No NEEDS CLARIFICATION items remain in Technical Context.
+
+## Stack
+
+- ES modules loaded by the browser directly, with no build step and no dependencies.
+- Rules functions take `now` as an argument, so tests control time.
+- Storage is passed in (`createStore(storage, seed)`), so tests use a fake storage.
+- Event wiring is tested in Node with `EventTarget` stand-ins for `document` and `window`.
+- `visibilitychange` and window `blur`/`focus` are merged into one leave and one return.
+- Rendering in `js/ui/` builds HTML strings. Functions that build HTML are exported so Node tests can
+  check the text and attributes without a DOM.
 
 ## Change list
 
@@ -16,6 +23,11 @@ only what V2 changes and why, so that nothing outside the spec is touched.
 | R5 | Any shared incorrect answer is a group | FR-009 | grouping.js |
 | R6 | Separate storage for V2 | deployment input | store.js |
 | R7 | Separate deployment | deployment input | gh-pages `v2/` |
+| R8 | Timer state message read by screen readers | FR-024 | student-view.js, styles.css |
+| R9 | Alt+H shortcut to the reason choices | FR-025 | student-view.js |
+| R10 | Focus moves when a help request opens and closes | FR-026, FR-027 | timer.js, student-view.js |
+| R11 | Finish confirmation and typed reason as tested functions | FR-009, FR-010 | student-view.js |
+| R12 | Elements the A4-CR-2 measurement script uses | FR-024 to FR-027 | student-view.js |
 
 ## R1. One flag per student per exam (FR-012)
 
@@ -118,3 +130,80 @@ only what V2 changes and why, so that nothing outside the spec is touched.
 REQ-01 to REQ-07, REQ-13 to REQ-19 and the reload and deadline edge cases keep their V1 code. The
 spec's FR numbers changed (for example autosave was FR-003 and is now FR-004), so each affected test
 name is updated to the V2 FR ID.
+
+## R8. Timer state message (FR-024)
+
+- **Decision**: The exam panel always shows one timer state line (`id="timer-state"`,
+  `data-timer-state`), from `timerStateText(session)`: "Timer paused. Your help request is open." while
+  a help request is open, "Timer running." otherwise. The page is rendered again in the same event
+  handler that opens or closes the request, so the line changes right after the key press. Screen
+  readers hear the line through the control that receives focus (R10):
+  - The close control's accessible name is the timer line followed by "Close help request"
+    (`aria-labelledby="timer-state close-help"`), so VoiceOver reads "Timer paused. Your help request is
+    open. Close help request, button".
+  - After the request closes, the answer field that receives focus gets the accessible name "Timer
+    running. Answer to question N" until it loses focus, then "Answer to question N" again.
+  - The countdown has no live region and no `role="status"`, so it is never read out on its own.
+- **Rationale**: The exam panel is rebuilt with `innerHTML` on each change, so a live region inside it
+  is a new element each time, and screen readers do not reliably announce a live region inserted
+  together with its text. A live region outside the panel would be announced, but VoiceOver then reads
+  it and the newly focused control in an order the page does not control, and the "running" message
+  must come before or together with the question (AC-1, AC-4) and must not be cut off by the focus
+  move (AC-3). The accessible name of the focused control is always read first, with the control. The
+  name is used rather than `aria-describedby` because VoiceOver users can turn hints off.
+- **Alternatives considered**: A persistent `aria-live` region (order against the focus move not
+  controlled, and the message would be read twice with the focused control); `role="alert"`
+  (interrupts and can itself be cut off by the focus move); a live countdown (ruled out by the AC-1
+  boundary).
+
+## R9. Shortcut to the reason choices (FR-025)
+
+- **Decision**: Alt+H (Option+H on a Mac) moves focus to the reason list (`[data-help-reason]`) from
+  anywhere on the exam page while the questions are shown: 1 key press from every question. The key
+  is matched on `event.code === 'KeyH'` with `altKey` and without Ctrl or Meta, because Option+H on
+  macOS reports `˙` as `event.key`; `preventDefault` stops that character from being typed. The reason
+  list has `aria-keyshortcuts="Alt+H"`. The start page (a "Keyboard" section) and the exam page (next
+  to the reason list) show the same text, `HELP_SHORTCUT_TEXT`. The listener is added and removed with
+  the other exam listeners.
+- **Rationale**: The tab order through the questions does not change (FR-025), and the count is the
+  same from every question. Alt is a modifier, as WCAG 2.1.4 and FR-025 require. VoiceOver keys are
+  Ctrl+Option, so Option alone does not clash, and ignoring Ctrl leaves VoiceOver's own VO+H alone.
+- **Alternatives considered**: A single letter key (WCAG 2.1.4, clashes with screen reader quick
+  navigation); a help button after each question or the help form below each answer field (adds tab
+  stops between the questions and changes the tab order); `accesskey` (its modifier differs by browser
+  and OS, so the pages could not state one shortcut).
+
+## R10. Focus when a help request opens and closes (FR-026, FR-027)
+
+- **Decision**:
+  - The question the student is working on is tracked with a `focusin` listener on the answer fields
+    and Submit buttons, per student, in memory.
+  - `openPause(session, now, reason, questionId)` stores that question on the pause (`questionId`, or
+    `null` when the student has not worked on a question). Stored on the pause, it survives a reload
+    while the request is open.
+  - When `openPause` succeeds, the view sets a pending focus on the close control; when `closePause`
+    succeeds, on the answer field of `questionAfterHelp(exam, pause.questionId)`, which is that question
+    or question 1 when there is none. The exam render applies the pending focus after the new HTML is in
+    place, then clears it.
+  - The cursor goes to the end of the answer already in the field. Answers are saved on every input
+    (FR-004), so the rebuilt fields hold what the student typed.
+- **Rationale**: The panel is rebuilt on each change, so focus can only be set after the render. The
+  mouse user clicks the same controls as before, so the mouse flow does not change. The focus moves
+  also happen after mouse clicks: the close control then shows no focus ring (`:focus-visible`), but
+  the answer field does, with its cursor, because Chrome always draws the ring on a focused text field.
+- **Alternatives considered**: Tracking the question in memory only (lost on a reload while help is
+  open); returning focus to the "Request help" button (AC-4 needs the question's answer field).
+
+## R11. Finish confirmation and typed reason (FR-009, FR-010)
+
+- **Decision**: Both behaviors already exist. They move into exported functions so they have tests that
+  name their FR: `finishIfConfirmed(session, now, ask)` asks `FINISH_CONFIRM_TEXT` and ends the exam
+  only when the answer is yes; `helpReasonFrom(typed, picked)` returns the trimmed typed reason when it
+  is not empty, otherwise the picked one.
+
+## R12. Elements the measurement script uses (A4-CR-2)
+
+- **Decision**: The A4-CR-2 measurement script lives in the group repository. These hooks stay on the
+  same elements: `data-help-reason` on the reason list, `data-action="open-help"` on the "Request help"
+  button, `data-action="close-help"` on the close control, and `data-question-id` on each answer field.
+  A test checks that the rendered HTML still has them.

@@ -119,3 +119,12 @@ test('FR-010: with nothing picked or typed the help form is empty, and typed tex
   const escaped = helpFormHtml(exam.helpReasons, { studentId: 's1', picked: '', typed: '"><b>x' });
   assert.ok(!escaped.includes('"><b>x'));
 });
+
+test('FR-027: the help request stores the question the student was working on', () => {
+  const opened = openPause(started(), T0 + MIN, 'Technical problem', 'q2');
+  assert.equal(opened.pauses[0].questionId, 'q2');
+  const none = openPause(started(), T0 + MIN, 'Technical problem');
+  assert.equal(none.pauses[0].questionId, null);
+  const closed = closePause(opened, T0 + 3 * MIN);
+  assert.deepEqual(pauseLog(closed), [{ reason: 'Technical problem', from: T0 + MIN, to: T0 + 3 * MIN, lengthMs: 2 * MIN }]);
+});
