@@ -16,6 +16,20 @@ Prototype name: Fair Exam.
 Also: [goal model and sprint decisions](docs/goal-model.md), [initial spec](docs/initial-spec.md),
 [traceability matrix and V1 evaluation](docs/traceability.md), Spec Kit artifacts for [V1](specs/001-fair-exam-prototype/) and [V2](specs/002-fair-exam-prototype-v2/).
 
+## Assignment 4: Change Requests and Spec Maintenance
+
+Packet C13. Selected change request: **A4-CR-2** (Jordan: keyboard and screen reader use of the help request).
+Selected branch for V3: **living spec** (`a4-living-dylan40907`). The comparison is in section 4 of the learning log.
+
+| Deliverable | Link |
+|---|---|
+| 1. Mode branches | Dylan Huang, living spec: [`a4-living-dylan40907`](https://github.com/dylan40907/hw3-sdd/tree/a4-living-dylan40907)<br>Ashley Qian, discarded spec: [`a4-discarded-ashley`](https://github.com/dylan40907/hw3-sdd/tree/a4-discarded-ashley) |
+| 2. Prototype V3 | https://dylan40907.github.io/hw3-sdd/v3/ (V2 stays at https://dylan40907.github.io/hw3-sdd/v2/) |
+| 3. Change Request Analysis | [docs/a4/analysis.md](docs/a4/analysis.md) |
+| 4. Quality Requirement and Evidence | Quality requirement: [docs/a4/quality-requirement.md](docs/a4/quality-requirement.md)<br>Living spec (Dylan): [evidence](docs/a4/evidence-living.md), [session logs](docs/a4/session-logs-living/), [check scripts and outputs](docs/a4/living-checks/)<br>Discarded spec (Ashley): [evidence](docs/a4/evidence-discarded.md), [session logs](docs/a4/session-logs-discarded/), [check scripts and outputs](docs/a4/baseline/) |
+| 5. Traceability Matrix | [docs/traceability.md](docs/traceability.md) (A4 rows and the change request column) |
+| 6. Learning Log | [docs/a4/learning-log-a4.md](docs/a4/learning-log-a4.md) |
+
 ## Running the prototype locally
 
 Serve `frontend/` with any static server, for example `cd frontend` then `python -m http.server 8000`,
@@ -53,6 +67,17 @@ they keep their data under different browser storage keys, so both can be opened
 | Referral document (REQ-18) | One signal as evidence | Every signal in the flag is listed |
 
 ## Roles and Responsibilities
+
+### Assignment 4
+
+| Member | Mode | Contributions |
+|---|---|---|
+| Dylan Huang | Living spec | Set up the A4 kit. Wrote the change request analysis, comparison and ranking (Steps 1 and 2) and checked each request against V2. Fixed the screen reader assumption in the quality requirement for Windows. Ran the living mode on `a4-living-dylan40907`, ran the checks (group script, keyboard check, V2 regression walk, NVDA with Chrome on Windows) and wrote `evidence-living.md`. Wrote this README section and learning log section 1, plus his own part of section 3. |
+| Ashley Qian | Discarded spec | Wrote the quality requirement and the V2 baseline measurement script (Step 3). Ran the discarded mode on `a4-discarded-ashley`, ran the checks (group script, shortcut check, regression walk, VoiceOver on macOS) and wrote `evidence-discarded.md`. Deployed Prototype V3, extended the traceability matrix with the A4 rows and the change request column, did the first pass of the mode comparison, and wrote learning log section 2, plus her own part of section 3. |
+
+Both members compared the branches, chose the branch for V3, and wrote learning log sections 4 and 5 together.
+
+### Assignment 3
 
 | Member | Contributions |
 |---|---|
