@@ -88,6 +88,10 @@ FR numbers match V1 except autosave (now FR-004) and versions (now FR-003).
 | REQ-10, A4-CR-2 R-2 Focus when help opens | FR-026 | US8 | G-53 | `js/ui/student-view.js` (`applyPendingFocus`) | `student-view.test.js` | Added (A4-CR-2) |
 | REQ-10, A4-CR-2 R-2 Focus when help closes | FR-027 | US8 | G-53 | `js/rules/timer.js` (`openPause` stores `questionId`), `js/ui/student-view.js` (`createQuestionTracker`, `questionAfterHelp`, `applyPendingFocus`) | `timer.test.js`, `student-view.test.js` | Added (A4-CR-2) |
 
-V2 not checked yet: the manual scenarios in `specs/002-fair-exam-prototype-v2/quickstart.md` in a
-browser, success criteria SC-002 and SC-006 (timing), which need a person, and SC-007 to SC-010
-(A4-CR-2), which need VoiceOver on macOS and the group's measurement script.
+V2 not checked yet: manual scenarios 1 to 13 in `specs/002-fair-exam-prototype-v2/quickstart.md` in a
+browser, and success criteria SC-002 and SC-006 (timing), which need a person.
+
+SC-007 to SC-010 (A4-CR-2) were checked on Dec 3, 2026 with the keyboard and the group's measurement
+script, using NVDA with Chrome on Windows instead of VoiceOver on macOS. From question 2, in 5 of 5
+tries, NVDA read "Timer paused. Your help request is open. Close help request button" when help opened
+and "Timer running. Answer to question 2" when it closed, with no extra key presses.
