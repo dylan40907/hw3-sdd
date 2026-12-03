@@ -1,0 +1,24 @@
+URL: http://127.0.0.1:8766/
+Run at: 2026-12-03T05:42:57.890Z
+
+┌─────────┬──────────┬─────────────────────────────────────────┬───────┬────────────────────────────────────────────────────────────────────────────────────┐
+│ (index) │ req      │ what                                    │ ok    │ evidence                                                                           │
+├─────────┼──────────┼─────────────────────────────────────────┼───────┼────────────────────────────────────────────────────────────────────────────────────┤
+│ 0       │ 'REQ-01' │ 'Extra time applied'                    │ 'yes' │ 'start page: "Exam length: 60 minutes", student shown with 50% extra time'         │
+│ 1       │ 'REQ-02' │ 'One start page'                        │ 'yes' │ 'sections: Rules, Time, Your accommodations, What is detected; one confirm button' │
+│ 2       │ 'REQ-05' │ 'Fullscreen requested'                  │ 'yes' │ 'requestFullscreen called on start: true'                                          │
+│ 3       │ 'REQ-01' │ 'Extra time applied (timer)'            │ 'yes' │ 'timer after start: 1:30:00 (60 min + 50%)'                                        │
+│ 4       │ 'REQ-03' │ 'Own version, recorded'                 │ 'yes' │ '3 questions filled in, 3 versions stored'                                         │
+│ 5       │ 'REQ-04' │ 'Answers autosaved'                     │ 'yes' │ 'status "Saved", value after reload "12"'                                          │
+│ 6       │ 'REQ-06' │ 'Page leave or fullscreen exit'         │ 'yes' │ 'signals: page_leave, page_leave, fullscreen_exit (one page_leave is the reload)'  │
+│ 7       │ 'REQ-08' │ 'Fast answer, not after outage or help' │ 'yes' │ 'submit within 30 s of returning records fast_answer'                              │
+│ 8       │ 'REQ-07' │ 'Paste recorded'                        │ 'yes' │ 'paste signal on {"questionId":"q2"}'                                              │
+│ 9       │ 'REQ-11' │ 'Pause with reason and length'          │ 'yes' │ 'pause 1236 ms recorded with reason; shown in instructor exam record: true'        │
+│ 10      │ 'REQ-13' │ 'Review before student sees'            │ 'yes' │ 'student sees no flag before the instructor asks'                                  │
+│ 11      │ 'REQ-15' │ 'Student sees flag after request'       │ 'yes' │ 'flag with its signals shown after the request'                                    │
+│ 12      │ 'REQ-16' │ 'Student explains'                      │ 'yes' │ 'explanation submitted before the deadline'                                        │
+│ 13      │ 'REQ-17' │ 'Refer after explanation or deadline'   │ 'yes' │ 'refer enabled after the explanation; flag shows referred'                         │
+│ 14      │ 'REQ-18' │ 'Referral document'                     │ 'yes' │ 'document holds the flag, evidence, explanation and reason'                        │
+│ 15      │ 'REQ-14' │ 'Dismiss, no referral'                  │ 'yes' │ 'after dismiss the refer button is disabled or gone'                               │
+│ 16      │ 'REQ-19' │ 'Office reads the document'             │ 'yes' │ 'office opens the referral and sees each section'                                  │
+└─────────┴──────────┴─────────────────────────────────────────┴───────┴────────────────────────────────────────────────────────────────────────────────────┘
