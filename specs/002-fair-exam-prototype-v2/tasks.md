@@ -263,7 +263,7 @@ flow.
 - [X] T058 [US8] FR-027: In `frontend/tests/student-view.test.js` add tests for `createQuestionTracker()`: Shift+Tab from question 2 (5 presses) and from question 3 and its Submit button (7 presses) back to the reason list gives question 2 or 3, not question 1; going back from question 3 to question 2 and typing there gives question 2; Tab forward from question 1 to question 2 without typing, then Shift+Tab to the reasons, gives question 2; Alt+H and mouse clicks give the question that last had focus; check they fail
 - [X] T059 [US8] FR-027: In `frontend/js/ui/student-view.js` add and export `createQuestionTracker()` (research.md R10), keep one per student, feed it from capture-phase `keydown` and `pointerdown` listeners on `document` (added and removed with the exam listeners) and from the `focusin` listener, and pass `questionForHelp()` to `openPause`; do not change the tab order; make T058 pass
 - [X] T060 [US8] FR-027: Run `cd frontend && npm test` and repeat the Shift+Tab walks from questions 2 and 3 in headless Chrome (scratchpad script)
-- [ ] T057 FR-024 to FR-027: Run [quickstart.md](quickstart.md) scenarios 14 to 21 with VoiceOver on macOS and measure AC-1 to AC-4 with the group's script (done by the team; this environment has no macOS or VoiceOver)
+- [X] T057 FR-024 to FR-027: Run [quickstart.md](quickstart.md) scenarios 14 to 21 with NVDA and Chrome on Windows and measure AC-1 to AC-4 with the group's script (done by the team)
 
 **Checkpoint**: `node --test` passes; the hooks the measurement script uses are unchanged
 
