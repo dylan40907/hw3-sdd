@@ -50,11 +50,55 @@ function draftFor(studentId) {
   return helpDraft;
 }
 
-// The question whose answer field or Submit button last had focus (FR-027).
-let currentQuestion = { studentId: null, questionId: null };
+const MODIFIER_KEYS = new Set(['Shift', 'Alt', 'AltGraph', 'Control', 'Meta', 'CapsLock']);
 
-function currentQuestionFor(studentId) {
-  return currentQuestion.studentId === studentId ? currentQuestion.questionId : null;
+// Works out which question the student was on before heading to the help controls (FR-027).
+// A series of Tab presses, or of Shift+Tab presses, counts as one move, so the questions focus passes
+// through on the way to the help controls (for example question 1 when going back from question 2)
+// do not count. A change of direction starts a new series; any other key, or a mouse press, ends it.
+export function createQuestionTracker() {
+  let current = null; // question whose answer field or Submit button last had focus
+  let tabbing = false; // inside a series of Tab or Shift+Tab presses
+  let backwards = false; // the series is Shift+Tab presses
+  let seriesStart = null; // the question focus was on when the series began
+  let helpQuestion = null; // the question taken when focus entered the help controls
+  return {
+    keydown(event) {
+      if (event.key === 'Tab') {
+        if (!tabbing || backwards !== Boolean(event.shiftKey)) seriesStart = current;
+        tabbing = true;
+        backwards = Boolean(event.shiftKey);
+      } else if (!MODIFIER_KEYS.has(event.key)) {
+        tabbing = false;
+      }
+    },
+    pointerdown() {
+      tabbing = false;
+    },
+    focusQuestion(questionId) {
+      current = questionId;
+      helpQuestion = null;
+    },
+    focusHelpControl(fromHelpControl) {
+      if (!fromHelpControl) helpQuestion = tabbing ? seriesStart : current;
+    },
+    questionForHelp() {
+      return helpQuestion ?? current;
+    },
+  };
+}
+
+let tracker = { studentId: null, questions: createQuestionTracker() };
+
+function trackerFor(studentId) {
+  if (tracker.studentId !== studentId) tracker = { studentId, questions: createQuestionTracker() };
+  return tracker.questions;
+}
+
+const HELP_CONTROL = '[data-help-reason], [data-help-text], [data-action="open-help"]';
+
+function isHelpControl(el) {
+  return Boolean(el?.matches?.(HELP_CONTROL));
 }
 
 // Where focus goes after the next exam render: the close control after a help request opens, or a
@@ -116,9 +160,17 @@ function startExamEvents(ctx) {
       }, { render: false });
     },
   });
+  // Every key and mouse press goes to the question tracker first (FR-027).
+  const questions = trackerFor(studentId);
+  const onKey = (event) => questions.keydown(event);
+  const onPointer = () => questions.pointerdown();
+  document.addEventListener('keydown', onKey, true);
+  document.addEventListener('pointerdown', onPointer, true);
   document.addEventListener('keydown', onHelpShortcut);
   detachEvents = () => {
     detachExam();
+    document.removeEventListener('keydown', onKey, true);
+    document.removeEventListener('pointerdown', onPointer, true);
     document.removeEventListener('keydown', onHelpShortcut);
   };
 }
@@ -271,7 +323,7 @@ function renderExam(el, ctx) {
 
   el.querySelector('[data-action="open-help"]').onclick = () => {
     const reason = helpReasonFrom(el.querySelector('[data-help-text]').value, el.querySelector('[data-help-reason]').value);
-    const questionId = currentQuestionFor(studentId);
+    const questionId = trackerFor(studentId).questionForHelp();
     pendingFocus = { studentId, closeControl: true };
     const opened = ctx.update((st) => withSession(st, (s) => openPause(s, ctx.now(), reason, questionId)));
     if (opened) helpDraft = { studentId, picked: '', typed: '' };
@@ -282,8 +334,10 @@ function renderExam(el, ctx) {
   el.querySelector('[data-help-text]').addEventListener('input', (e) => { draft.typed = e.target.value; });
 
   el.addEventListener('focusin', (e) => {
+    const questions = trackerFor(studentId);
     const questionId = e.target.dataset?.questionId || e.target.dataset?.submit;
-    if (questionId) currentQuestion = { studentId, questionId };
+    if (questionId) questions.focusQuestion(questionId);
+    else if (isHelpControl(e.target)) questions.focusHelpControl(isHelpControl(e.relatedTarget));
   });
 
   for (const button of el.querySelectorAll('[data-submit]')) {

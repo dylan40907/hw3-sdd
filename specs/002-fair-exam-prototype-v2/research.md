@@ -176,8 +176,16 @@ name is updated to the V2 FR ID.
 ## R10. Focus when a help request opens and closes (FR-026, FR-027)
 
 - **Decision**:
-  - The question the student is working on is tracked with a `focusin` listener on the answer fields
-    and Submit buttons, per student, in memory.
+  - The question the student is on is worked out by `createQuestionTracker()`, one per student, in
+    memory. A `focusin` listener reports when an answer field or Submit button, or a help control (the
+    reason list, the typed reason field, "Request help"), gets focus; capture-phase `keydown` and
+    `pointerdown` listeners on `document` report every key and mouse press. A series of Tab presses, or
+    of Shift+Tab presses, is one move: when focus enters the help controls during a series, the question
+    is the one focus was on when the series began, so question 1 is not taken when the student goes back
+    from question 2 or 3 with Shift+Tab. A change of direction starts a new series, and any other key
+    (modifier keys alone excepted) or a mouse press ends it. When focus enters the help controls in any
+    other way (Alt+H, a click), the question is the one that last had focus. The tab order is not
+    changed.
   - `openPause(session, now, reason, questionId)` stores that question on the pause (`questionId`, or
     `null` when the student has not worked on a question). Stored on the pause, it survives a reload
     while the request is open.

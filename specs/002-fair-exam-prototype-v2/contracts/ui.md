@@ -20,7 +20,7 @@ state, so a student's actions show up in the instructor view in the same browser
 |---|---|---|
 | Alt+H (Option+H on a Mac) while the questions are shown | Focus moves to the reason list; the character is not typed. Ctrl and Cmd combinations are ignored | FR-025 |
 | A help request opens | The timer state line says the timer is paused; focus moves to "Close help request", whose accessible name starts with the timer state line, so Enter closes it | FR-024, FR-026 |
-| A help request closes | The timer state line says the timer is running; focus moves to the answer field of the question the student was working on when they asked for help (question 1 if none), cursor at the end; that field's accessible name starts with "Timer running." until it loses focus | FR-024, FR-027 |
+| A help request closes | The timer state line says the timer is running; focus moves to the answer field of the question the student was on before heading to the help controls, not one that Tab or Shift+Tab only passed through (question 1 if none), cursor at the end; that field's accessible name starts with "Timer running." until it loses focus | FR-024, FR-027 |
 
 The tab order through the questions and answer fields, and every mouse action, are unchanged.
 
@@ -46,6 +46,7 @@ These attributes stay on these elements:
 | `timerStateText(session)` | "Timer paused. Your help request is open." while a pause is open, otherwise "Timer running." | FR-024 |
 | `isHelpShortcut(event)` | True for Alt+H (`code` `KeyH`, `altKey`, no Ctrl or Meta) | FR-025 |
 | `questionAfterHelp(exam, questionId)` | `questionId` if it is a question of the exam, otherwise the first question's ID | FR-027 |
+| `createQuestionTracker()` | `{ keydown(event), pointerdown(), focusQuestion(questionId), focusHelpControl(fromHelpControl), questionForHelp() }`: the question the student was on before heading to the help controls, counting a series of Tab presses or of Shift+Tab presses from where it began | FR-027 |
 | `startPageHtml(exam, student, summary)` | Start page HTML, including the shortcut text | FR-002, FR-025 |
 | `examPanelHtml(exam, session, now, draft)` | Exam panel HTML: timer, timer state line, then the help form and questions, or the help panel | FR-010, FR-024, FR-025, FR-026 |
 

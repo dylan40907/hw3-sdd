@@ -194,5 +194,5 @@ Created once on referral and stored as a deep-frozen snapshot. The office view o
 | Value | Notes |
 |---|---|
 | Help reason draft | What the student has picked or typed for a help request and not sent yet; kept across renders (FR-010) |
-| Current question | The question whose answer field or Submit button last had focus; passed to `openPause` (FR-027) |
+| Question tracker | The question the student was on before heading to the help controls, from `createQuestionTracker()`: a series of Tab presses or of Shift+Tab presses counts from where it began; passed to `openPause` (FR-027) |
 | Pending focus | The close control after a help request opens, or a question's answer field after it closes; applied once after the next render (FR-026, FR-027) |

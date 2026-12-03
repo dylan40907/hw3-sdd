@@ -5,7 +5,7 @@ import { openPause, closePause } from '../js/rules/timer.js';
 import { exam, students } from '../js/data/mock-data.js';
 import {
   FINISH_CONFIRM_TEXT, HELP_SHORTCUT_TEXT, finishIfConfirmed, helpReasonFrom, timerStateText, isHelpShortcut,
-  questionAfterHelp, startPageHtml, examPanelHtml,
+  questionAfterHelp, startPageHtml, examPanelHtml, createQuestionTracker,
 } from '../js/ui/student-view.js';
 import { MIN, T0 } from './helpers.js';
 
@@ -111,6 +111,96 @@ test('FR-027: focus goes back to the question the student was on, or question 1 
   assert.equal(questionAfterHelp(exam, 'q3'), 'q3');
   assert.equal(questionAfterHelp(exam, null), 'q1');
   assert.equal(questionAfterHelp(exam, 'q9'), 'q1');
+});
+
+// The exam page's tab order: the help controls, then each question's answer field and Submit button.
+const HELP_CONTROLS = ['reason-list', 'typed-reason', 'request-help'];
+const TAB_ORDER = [...HELP_CONTROLS, ...exam.questions.flatMap((q) => [`input:${q.id}`, `submit:${q.id}`])];
+const SHIFT_TAB = { key: 'Tab', shiftKey: true };
+
+// Moves focus to a stop on the page and tells the tracker, as the focusin listener does.
+function focusStop(tracker, stop, from) {
+  if (HELP_CONTROLS.includes(stop)) tracker.focusHelpControl(HELP_CONTROLS.includes(from));
+  else tracker.focusQuestion(stop.split(':')[1]);
+  return stop;
+}
+
+// Presses Shift+Tab from `start` until focus is on the reason list; returns the number of presses.
+function shiftTabToReasons(tracker, start) {
+  let at = start;
+  let presses = 0;
+  while (at !== 'reason-list') {
+    tracker.keydown({ key: 'Shift', shiftKey: true });
+    tracker.keydown(SHIFT_TAB);
+    at = focusStop(tracker, TAB_ORDER[TAB_ORDER.indexOf(at) - 1], at);
+    presses += 1;
+  }
+  return presses;
+}
+
+test('FR-027: Shift+Tab from question 2 back to the reasons returns to question 2, not question 1', () => {
+  const tracker = createQuestionTracker();
+  focusStop(tracker, 'input:q2', null);
+  tracker.keydown({ key: '7' });
+  assert.equal(shiftTabToReasons(tracker, 'input:q2'), 5, 'passes question 1 on the way');
+  assert.equal(tracker.questionForHelp(), 'q2');
+});
+
+test('FR-027: Shift+Tab from question 3 back to the reasons returns to question 3', () => {
+  const tracker = createQuestionTracker();
+  focusStop(tracker, 'input:q3', null);
+  assert.equal(shiftTabToReasons(tracker, 'input:q3'), 7, 'passes questions 2 and 1 on the way');
+  assert.equal(tracker.questionForHelp(), 'q3');
+  const fromSubmit = createQuestionTracker();
+  focusStop(fromSubmit, 'submit:q3', null);
+  shiftTabToReasons(fromSubmit, 'submit:q3');
+  assert.equal(fromSubmit.questionForHelp(), 'q3', 'starting from the Submit button');
+});
+
+test('FR-027: going back to an earlier question and working there makes it the question', () => {
+  const tracker = createQuestionTracker();
+  focusStop(tracker, 'input:q3', null);
+  tracker.keydown(SHIFT_TAB);
+  focusStop(tracker, 'submit:q2', 'input:q3');
+  tracker.keydown(SHIFT_TAB);
+  focusStop(tracker, 'input:q2', 'submit:q2');
+  tracker.keydown({ key: '5' });
+  shiftTabToReasons(tracker, 'input:q2');
+  assert.equal(tracker.questionForHelp(), 'q2');
+});
+
+test('FR-027: Tab forward to question 2 without typing, then Shift+Tab to the reasons, returns to question 2', () => {
+  const tracker = createQuestionTracker();
+  focusStop(tracker, 'input:q1', null);
+  tracker.keydown({ key: 'Tab', shiftKey: false });
+  focusStop(tracker, 'submit:q1', 'input:q1');
+  tracker.keydown({ key: 'Tab', shiftKey: false });
+  focusStop(tracker, 'input:q2', 'submit:q1');
+  shiftTabToReasons(tracker, 'input:q2');
+  assert.equal(tracker.questionForHelp(), 'q2');
+});
+
+test('FR-027: Alt+H and mouse clicks take the question the student was on', () => {
+  const shortcut = createQuestionTracker();
+  focusStop(shortcut, 'input:q2', null);
+  shortcut.keydown({ key: 'h', code: 'KeyH', altKey: true });
+  focusStop(shortcut, 'reason-list', 'input:q2');
+  assert.equal(shortcut.questionForHelp(), 'q2');
+
+  const mouse = createQuestionTracker();
+  mouse.pointerdown();
+  focusStop(mouse, 'input:q3', null);
+  mouse.pointerdown();
+  focusStop(mouse, 'request-help', 'input:q3');
+  assert.equal(mouse.questionForHelp(), 'q3');
+});
+
+test('FR-027: with no question yet the tracker has none, so focus goes to question 1', () => {
+  const tracker = createQuestionTracker();
+  tracker.keydown({ key: 'h', code: 'KeyH', altKey: true });
+  focusStop(tracker, 'reason-list', null);
+  assert.equal(tracker.questionForHelp(), null);
+  assert.equal(questionAfterHelp(exam, tracker.questionForHelp()), 'q1');
 });
 
 test('FR-027: answers typed before the help request are in their fields after it closes', () => {

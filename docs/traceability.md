@@ -56,7 +56,7 @@ come from what the spec did or did not say.
 # Version 2
 
 Code paths are under `frontend/`, tests are in `frontend/tests/` and run with `node --test`
-(116 tests, all passing). FR and user story (US) IDs are in `specs/002-fair-exam-prototype-v2/spec.md`;
+(122 tests, all passing). FR and user story (US) IDs are in `specs/002-fair-exam-prototype-v2/spec.md`;
 goals and requirements are in `docs/goal-model.md` (Version 2). The V1 matrix above is unchanged.
 FR numbers match V1 except autosave (now FR-004) and versions (now FR-003).
 
@@ -86,7 +86,7 @@ FR numbers match V1 except autosave (now FR-004) and versions (now FR-003).
 | REQ-10, A4-CR-2 R-1 Timer state message | FR-024 | US8 | G-53 | `js/ui/student-view.js` (`timerStateText`, `examPanelHtml`) | `student-view.test.js` | Added (A4-CR-2) |
 | REQ-10, A4-CR-2 R-2 Reach the reason choices | FR-025 | US8 | G-53 | `js/ui/student-view.js` (`isHelpShortcut`, `HELP_SHORTCUT_TEXT`, `startPageHtml`, `helpFormHtml`) | `student-view.test.js` | Added (A4-CR-2) |
 | REQ-10, A4-CR-2 R-2 Focus when help opens | FR-026 | US8 | G-53 | `js/ui/student-view.js` (`applyPendingFocus`) | `student-view.test.js` | Added (A4-CR-2) |
-| REQ-10, A4-CR-2 R-2 Focus when help closes | FR-027 | US8 | G-53 | `js/rules/timer.js` (`openPause` stores `questionId`), `js/ui/student-view.js` (`questionAfterHelp`, `applyPendingFocus`) | `timer.test.js`, `student-view.test.js` | Added (A4-CR-2) |
+| REQ-10, A4-CR-2 R-2 Focus when help closes | FR-027 | US8 | G-53 | `js/rules/timer.js` (`openPause` stores `questionId`), `js/ui/student-view.js` (`createQuestionTracker`, `questionAfterHelp`, `applyPendingFocus`) | `timer.test.js`, `student-view.test.js` | Added (A4-CR-2) |
 
 V2 not checked yet: the manual scenarios in `specs/002-fair-exam-prototype-v2/quickstart.md` in a
 browser, success criteria SC-002 and SC-006 (timing), which need a person, and SC-007 to SC-010

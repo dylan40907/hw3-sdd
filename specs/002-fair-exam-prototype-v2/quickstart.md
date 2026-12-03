@@ -114,3 +114,7 @@ measurement script in the group repository automates the counts and focus checks
     the question you were on.
 20. **Finish exam (FR-009)**: Press "Finish exam" and cancel the confirmation: the exam continues.
     Press it again and confirm: the exam ends.
+21. **Shift+Tab back to the reasons (FR-027)**: Type in question 2's answer field, then press
+    Shift+Tab until focus is on the reason list (5 presses, passing question 1). Pick a reason, open
+    and close the help request: focus is back in question 2, not question 1. Repeat from question 3
+    (7 presses), and from question 2 after reaching it with Tab from question 1 without typing.

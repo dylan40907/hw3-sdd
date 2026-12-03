@@ -260,7 +260,10 @@ flow.
 - [X] T054 [US8] FR-001 to FR-027: Run `cd frontend && node --test`; confirm every test passes and each of FR-001 to FR-027 is named in at least one test (`grep -rhoE "FR-0[0-9]{2}" frontend/tests | sort -u`)
 - [X] T055 [US8] FR-024 to FR-027: Drive the app in headless Chrome from a script in the scratchpad directory (not in the repository): from each question press Alt+H and count presses, open a help request with Enter and record `document.activeElement` and its accessible name, press Enter and record focus and the answer value, read the `data-timer-state` text and its timing, and repeat the open and close with mouse clicks
 - [X] T056 FR-009, FR-010, FR-024 to FR-027: In `docs/traceability.md` add the A4-CR-2 rows (US8, FR-024 to FR-027, code and tests) to the V2 matrix and update the test count
-- [ ] T057 FR-024 to FR-027: Run [quickstart.md](quickstart.md) scenarios 14 to 20 with VoiceOver on macOS and measure AC-1 to AC-4 with the group's script (done by the team; this environment has no macOS or VoiceOver)
+- [X] T058 [US8] FR-027: In `frontend/tests/student-view.test.js` add tests for `createQuestionTracker()`: Shift+Tab from question 2 (5 presses) and from question 3 and its Submit button (7 presses) back to the reason list gives question 2 or 3, not question 1; going back from question 3 to question 2 and typing there gives question 2; Tab forward from question 1 to question 2 without typing, then Shift+Tab to the reasons, gives question 2; Alt+H and mouse clicks give the question that last had focus; check they fail
+- [X] T059 [US8] FR-027: In `frontend/js/ui/student-view.js` add and export `createQuestionTracker()` (research.md R10), keep one per student, feed it from capture-phase `keydown` and `pointerdown` listeners on `document` (added and removed with the exam listeners) and from the `focusin` listener, and pass `questionForHelp()` to `openPause`; do not change the tab order; make T058 pass
+- [X] T060 [US8] FR-027: Run `cd frontend && npm test` and repeat the Shift+Tab walks from questions 2 and 3 in headless Chrome (scratchpad script)
+- [ ] T057 FR-024 to FR-027: Run [quickstart.md](quickstart.md) scenarios 14 to 21 with VoiceOver on macOS and measure AC-1 to AC-4 with the group's script (done by the team; this environment has no macOS or VoiceOver)
 
 **Checkpoint**: `node --test` passes; the hooks the measurement script uses are unchanged
 
@@ -275,7 +278,7 @@ flow.
 - **US4** (T029 to T034) depends on Phase 2 and on T020 (same `timer.js`). T029 then T030 before T031; T032 and T034 are [P]; T033 follows T031 and T032.
 - **US6** (T035) depends on US5 tests (same file `flags.test.js`). **US7** (T036, T037) depends on T008 and T024.
 - **Phase 10** after all stories. T041 waits for the user's confirmation.
-- **Phase 11** (US8, A4-CR-2) after Phase 10. T045, then T046 and T047 before T048 to T052; T048 before T052 (same pause field); T049 to T052 share `student-view.js` and run in order; T053 is [P]; T054 to T057 last.
+- **Phase 11** (US8, A4-CR-2) after Phase 10. T045, then T046 and T047 before T048 to T052; T048 before T052 (same pause field); T049 to T052 share `student-view.js` and run in order; T053 is [P]; T054 to T056, then T058 to T060, then T057 last.
 - Stories do not depend on each other for their rules logic, except as noted for shared files.
 
 ### Parallel opportunities
