@@ -1,0 +1,127 @@
+{
+  "altH": [
+    {
+      "question": 1,
+      "keysToReasons": 1,
+      "keysReasonToRequestHelp": 3,
+      "reasonStored": "Technical problem",
+      "focusAfterOpen": "BUTTON action=close-help",
+      "nameAfterOpen": "- button \"Timer paused. Your help request is open. Close help request\": Close help request",
+      "timerLine": "Timer paused. Your help request is open.",
+      "focusAfterClose": "INPUT q=q1",
+      "nameAfterClose": "- textbox \"Timer running. Answer to question 1\": \"4\"",
+      "answerKept": "4",
+      "timerLineAfterClose": "Timer running.",
+      "nameAfterLeavingAndReturning": "- textbox \"Answer to question 1\": \"4\""
+    },
+    {
+      "question": 2,
+      "keysToReasons": 1,
+      "keysReasonToRequestHelp": 3,
+      "reasonStored": "Technical problem",
+      "focusAfterOpen": "BUTTON action=close-help",
+      "nameAfterOpen": "- button \"Timer paused. Your help request is open. Close help request\": Close help request",
+      "timerLine": "Timer paused. Your help request is open.",
+      "focusAfterClose": "INPUT q=q2",
+      "nameAfterClose": "- textbox \"Timer running. Answer to question 2\": \"4\"",
+      "answerKept": "4",
+      "timerLineAfterClose": "Timer running.",
+      "nameAfterLeavingAndReturning": "- textbox \"Answer to question 2\": \"4\""
+    },
+    {
+      "question": 3,
+      "keysToReasons": 1,
+      "keysReasonToRequestHelp": 3,
+      "reasonStored": "Technical problem",
+      "focusAfterOpen": "BUTTON action=close-help",
+      "nameAfterOpen": "- button \"Timer paused. Your help request is open. Close help request\": Close help request",
+      "timerLine": "Timer paused. Your help request is open.",
+      "focusAfterClose": "INPUT q=q3",
+      "nameAfterClose": "- textbox \"Timer running. Answer to question 3\": \"4\"",
+      "answerKept": "4",
+      "timerLineAfterClose": "Timer running.",
+      "nameAfterLeavingAndReturning": "- textbox \"Answer to question 3\": \"4\""
+    }
+  ],
+  "tabPath": [
+    {
+      "question": 1,
+      "shiftTabsToReasons": 3,
+      "focusAfterClose": "INPUT q=q1"
+    },
+    {
+      "question": 2,
+      "shiftTabsToReasons": 5,
+      "focusAfterClose": "INPUT q=q2"
+    },
+    {
+      "question": 3,
+      "shiftTabsToReasons": 7,
+      "focusAfterClose": "INPUT q=q3"
+    }
+  ],
+  "mouse": [
+    {
+      "afterOpen": "BUTTON action=close-help",
+      "afterClose": "INPUT q=q2"
+    }
+  ],
+  "tabOrder": {
+    "v2": [
+      "SELECT help-reason",
+      "INPUT help-text",
+      "BUTTON action=open-help",
+      "INPUT q=q1",
+      "BUTTON submit=q1",
+      "INPUT q=q2",
+      "BUTTON submit=q2",
+      "INPUT q=q3",
+      "BUTTON submit=q3",
+      "BUTTON action=finish",
+      "BODY",
+      "SELECT"
+    ],
+    "branch": [
+      "SELECT help-reason",
+      "INPUT help-text",
+      "BUTTON action=open-help",
+      "INPUT q=q1",
+      "BUTTON submit=q1",
+      "INPUT q=q2",
+      "BUTTON submit=q2",
+      "INPUT q=q3",
+      "BUTTON submit=q3",
+      "BUTTON action=finish",
+      "BODY",
+      "SELECT"
+    ]
+  },
+  "timerLiveRegion": false,
+  "extra": [
+    {
+      "case": "Q3 Submit button, Shift+Tab up",
+      "shiftTabs": 8,
+      "focusAfterClose": "INPUT q=q3"
+    },
+    {
+      "case": "Q1, Tab forward to Q2 (no typing), Shift+Tab up",
+      "shiftTabs": 5,
+      "focusAfterClose": "INPUT q=q2"
+    },
+    {
+      "case": "Q3, Shift+Tab to Q2 field, type, Shift+Tab up",
+      "shiftTabs": 5,
+      "focusAfterClose": "INPUT q=q2"
+    },
+    {
+      "case": "Q3, click Q2 field, Shift+Tab up",
+      "shiftTabs": 5,
+      "focusAfterClose": "INPUT q=q2"
+    },
+    {
+      "case": "No question yet: Tab from top to reasons",
+      "shiftTabs": 0,
+      "focusAfterClose": "INPUT q=q1"
+    }
+  ]
+}

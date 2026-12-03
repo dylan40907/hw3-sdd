@@ -1,0 +1,123 @@
+DIFF  01 student start page
+   only in V2:     []
+   only in branch: ["Keyboard","Keyboard: press Alt+H (Option+H on a Mac) from any question to go to the help reasons."]
+DIFF  02 exam started
+   only in V2:     []
+   only in branch: ["Timer running.","Keyboard: press Alt+H (Option+H on a Mac) from any question to go to the help reasons."]
+DIFF  03 Q1 submitted
+   only in V2:     []
+   only in branch: ["Timer running.","Keyboard: press Alt+H (Option+H on a Mac) from any question to go to the help reasons."]
+DIFF  04 Q2 typed
+   only in V2:     []
+   only in branch: ["Timer running.","Keyboard: press Alt+H (Option+H on a Mac) from any question to go to the help reasons."]
+DIFF  05 left and came back
+   only in V2:     []
+   only in branch: ["Timer running.","Keyboard: press Alt+H (Option+H on a Mac) from any question to go to the help reasons."]
+DIFF  06 paste in Q2
+   only in V2:     []
+   only in branch: ["Timer running.","Keyboard: press Alt+H (Option+H on a Mac) from any question to go to the help reasons."]
+DIFF  07 offline and online
+   only in V2:     []
+   only in branch: ["Timer running.","Keyboard: press Alt+H (Option+H on a Mac) from any question to go to the help reasons."]
+DIFF  08 help without reason (refused)
+   only in V2:     []
+   only in branch: ["Timer running.","Keyboard: press Alt+H (Option+H on a Mac) from any question to go to the help reasons."]
+DIFF  09 help open
+   only in V2:     ["Help request open, timer paused"]
+   only in branch: ["Timer paused. Your help request is open.","Help request open"]
+DIFF  10 help open 30 s later
+   only in V2:     ["Help request open, timer paused"]
+   only in branch: ["Timer paused. Your help request is open.","Help request open"]
+DIFF  11 help closed
+   only in V2:     []
+   only in branch: ["Timer running.","Keyboard: press Alt+H (Option+H on a Mac) from any question to go to the help reasons."]
+SAME  12 finished
+SAME  13 instructor flag list
+SAME  14 Student A flag
+SAME  15 kept
+SAME  16 explanation asked
+SAME  17 student sees request
+SAME  18 student explained
+SAME  19 instructor sees explanation
+SAME  20 referred
+SAME  21 office list
+SAME  22 referral document
+SAME  23 referral document an hour later
+
+12 of 23 steps identical
+=== 22 referral document
+Back to referrals
+Referral for Student A
+Student
+Student A
+Referred
+Dec 3, 7:00:53 PM
+Flag
+What
+Left the exam page
+When
+Dec 3, 7:00:02 PM to Dec 3, 7:00:10 PM
+Why
+Away from the exam page for 8 s. Leaving the exam page is a detected behavior.
+What
+Pasted into the answer for question 2
+When
+Dec 3, 7:00:11 PM
+Why
+Text was pasted into an answer field. Pasting into an answer field is a detected behavior.
+Extra time
+50%
+Pauses
+Technical problem, 30 s
+Evidence
+Signal
+page leave at Dec 3, 7:00:02 PM
+Signal
+paste at Dec 3, 7:00:11 PM
+Question
+2
+Student's explanation
+
+I tabbed away to check the clock.
+
+Instructor's reason
+
+Pasted answer and left the page.
+=== 23 referral document an hour later
+Back to referrals
+Referral for Student A
+Student
+Student A
+Referred
+Dec 3, 7:00:53 PM
+Flag
+What
+Left the exam page
+When
+Dec 3, 7:00:02 PM to Dec 3, 7:00:10 PM
+Why
+Away from the exam page for 8 s. Leaving the exam page is a detected behavior.
+What
+Pasted into the answer for question 2
+When
+Dec 3, 7:00:11 PM
+Why
+Text was pasted into an answer field. Pasting into an answer field is a detected behavior.
+Extra time
+50%
+Pauses
+Technical problem, 30 s
+Evidence
+Signal
+page leave at Dec 3, 7:00:02 PM
+Signal
+paste at Dec 3, 7:00:11 PM
+Question
+2
+Student's explanation
+
+I tabbed away to check the clock.
+
+Instructor's reason
+
+Pasted answer and left the page.
