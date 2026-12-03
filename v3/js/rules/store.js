@@ -1,4 +1,4 @@
-export const STORAGE_KEY = 'fairExam.v2';
+export const STORAGE_KEY = 'fairExam.v3';
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
