@@ -154,3 +154,20 @@ G-66).
 | V1-3 | No fast-answer signal after a connection loss or a help request, so an outage is not treated as suspicious. | G-117, G-21, REQ-08 |
 | V1-4 | Not changed. Kept as an open question for Alan. | G-10, REQ-09 |
 | V1-5 | Questions are hidden while help is open. V1 did this without it being specified; it is now part of REQ-10. | G-53, REQ-10, C3 |
+
+## 6. Changes for Assignment 4
+
+The change request analysis ([a4/analysis.md](a4/analysis.md)) added four softgoals and one conflict. They are recorded here and not in `goal_model_v2.py`, which stays the V2 model (tag `v2`).
+
+| ID | Softgoal | Change request | Related goals |
+|---|---|---|---|
+| G-119 | Maximize[ReferralDocumentMatchesWhatTheInstructorReviewed] | A4-CR-1 (Alan) | Under G-92 CompleteEvidentiaryRecordAvailable. Related: G-113, G-25 |
+| G-120 | Maximize[HelpRequestUsableWithKeyboardAndScreenReader] | A4-CR-2 (Jordan), implemented in V3 | Contributes to G-43 Reduce[ExamStressFromUncertainty] and G-53 TimerPausedAndQuestionsHidden While SupportRequestOpen |
+| G-121 | Improve[SignalContextReadableAtAGlance] | A4-CR-3 (Alan) | Under G-26 Minimize[HonestStudentsWronglyFlaggedOrInvestigated]. Related: G-11 |
+| G-122 | Minimize[UnrelatedPersonalInformationHeldByIntegrityOffice] | A4-CR-4 (Okoye) | Next to G-69 and G-71 |
+
+Only G-120 is in the V3 sprint. G-119, G-121 and G-122 stay outside the sprint.
+
+| ID | Conflict | Decision |
+|---|---|---|
+| C8 | More pause context for each signal (G-121) ↔ Less unrelated personal information held by the integrity office (G-122) | Unresolved, neither side built. Priority when it is built: G-122 for what goes into the referral document, G-121 for what the instructor sees in the flag view. |
