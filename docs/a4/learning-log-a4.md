@@ -14,7 +14,15 @@ We didn't really have a disagreement. With only two of us it was easy to agree a
 
 ## 2. Quality Requirement and Acceptance Criteria
 
+Jordan's request contains two different needs, so we handled them separately. The first need is knowing whether the timer has paused or resumed, so the simplest solution is for the page to announce a message whenever the timer state changes. For the number, we used Nielsen's response-time limits, which say that about 1s is the longest delay in which a user still feels the system reacted immediately. We set 1s as the target and 2s as the minimum.
 
+The second need was unclear at first, because we did not know what "took ages" referred to. When we walked through the V2 help request with VoiceOver, we found that it refers to the number of key presses between the answer field and the reason choices. From question 1, Shift+Tab reaches the reason choices in 3 presses. From question 2 it takes 5 and from question 3 it takes 7, so the count grows with the question number. In our walkthrough, frustration started once the count went beyond 5. We therefore set the target at no more than 3 presses from every question, since V2 already achieves this from question 1, and the minimum at no more than 5 with no growth by question number. We also found that opening or closing a help request sends focus to the page itself, so the user has to navigate back in with more key presses. This added two criteria on where focus lands after the request opens and closes.
+
+The assumptions cover whether the numbers are suitable and which test conditions we use. For the numbers, we assume that 1s feels immediate to Jordan and that 3 presses is a realistic limit. We fixed the test conditions to desktop Chrome on macOS with VoiceOver, 3 mock questions and keyboard-only input, and we repeat each check 5 times because focus and screen reader timing vary. Jordan did not name a screen reader, so VoiceOver stands in for it, and Dylan checks the same steps with NVDA on Windows to see whether the behavior holds on a second screen reader.
+
+Because this is an accessibility change, few other goals are affected. One cost is that once the reason choices are quick to reach, a screen reader user may simply pick the first option, so Alan gets less informative reasons when he reviews pauses. This gives up some of G-118 (EachPauseRecordedWithStudentReasonAndDuration). We accept this because Jordan's loss is exam time and certainty during the exam, which cannot be given back afterwards. Alan's loss is only a less precise reason, and every pause is still recorded with its length, so he can ask the student directly (FR-013).
+
+The baseline did not make us revise any criterion. V2 failed all of them, so none of them is too weak for the evaluation. The failures came from screen reader behavior we had overlooked when building V1 and V2, so the targets and minimums stay as set.
 
 ## 3. Maintenance Mode Observations
 
@@ -40,7 +48,15 @@ Living mode kept the old rules. Every earlier help request rule is in the one sp
 
 ### Ashley Qian, discarded spec
 
+I intervened twice during implementation. The first time was rather trivial, when the agent tried to look outside the working folder for a test tool. I told it to stay inside the folder and install any tool it needed there. The second time came when the agent asked to install a testing module. I reviewed the changes in git status and saw that it had already changed code without a spec or plan in the folder, so I asked it to write a spec and a plan first. However, my realization came too late. Since the code already existed, the spec and plan only described what had been built. The change was no longer spec-driven, and the spec became ordinary documentation. I count this as an implementation defect, because the agent skipped a stage of the process it was supposed to follow.
 
+The most serious problem happened in validation. After running measure.mjs, I found that closing a help request after reaching it with Shift+Tab sends focus to question 1, not to the question the student was on. The agent had only tested its new Option+H shortcut, which does return focus to the same question. I see this as a requirements issue rather than a code defect. To reach the reason choices with Shift+Tab, the student passes through question 1, so question 1 is technically the last question they touched. Our requirement does not say whether “the question the user was on” means where they started or where focus last was. Because the gap is in my requirement, I recorded it and did not change the code. Manual VoiceOver trials also showed that on resume “Timer running” is read twice, and after the question instead of before it. This is an implementation defect, since the requirement for this is clear. I recorded it but did not fix it. The agent had already listed this as a known trade-off in its own design files and still left it in, so I suspect there is a technical reason behind it.
+
+The fresh-session probe found three maintenance issues. First, the new artifacts contradict each other. spec.md says the timer message changes only on pause or resume, but data-model.md and the code also set it when the exam starts. spec.md also gives the key-press target as 1 in one place and 3 in another. I think this happened because the spec was written after the implementation. Second, some references point to nothing. spec.md cites measure.mjs, which is not on the branch, and code comments cite FR numbers that no file defines. I think this is because comments from the V2 code were left in place after its spec was discarded. Third, nothing on the branch explains why the targets are 1s and 3 key presses, or what trade-off the group accepted. I recorded all three.
+
+In the probe, the agent answered 3 of 5 questions correctly and 2 partially. Considering that it had no original spec, I think the answers were good. Both partial answers come from missing background. For question 2, it could not explain the numbers or the trade-off, because those reasons exist only in our group documents and the agent never thought about why they were set this way. For question 4, it rebuilt FR-010 and FR-011 from code comments and test names, but missed that a help request has no maximum length and that pauses are shown to the instructor, because it was guessing without the context it needed.
+
+Overall, this mode preserved the behavior. All existing tests and every requirement in the regression walk still pass, and the agent correctly listed what must not change. It lost the reasons behind the targets, the trade-off and parts of FR-010 and FR-011, and it left the new spec files contradicting each other and the code. Although there are contradictions and errors, I think the mode handled this change reasonably well without the original spec, mainly because the change was split into small, well-defined criteria that left the agent little room to go wrong.
 
 ## 4. Mode Comparison
 
@@ -67,28 +83,28 @@ The differences we do put on the mode are about the spec. Living kept the old ru
 
 Dylan: Picking CR-2 and turning Jordan's words into numbers was all us and the agent never saw the packet or our analysis. During the run the biggest one was the Shift+Tab bug. The code matched the spec and the tests passed so it took my own measurement to see that the spec itself was wrong. I also had to decide smaller things it asked about like if moving focus for mouse users breaks "mouse flow unchanged" and whether the new rules belong in the goal model.
 
-Ashley:
+Ashley: Designing the criteria should be done by humans. A huge reason is that the agent cannot mimic VoiceOver, so someone has to test with a real screen reader to find the points in the flow that actually hurt the experience. For example, I only noticed that focus fell back to the page itself after opening or closing a help request by going through the process with VoiceOver, before we had any test for it.
 
 **On each branch, where would a new teammate, or a new agent session, find the truth about how the system is supposed to behave?**
 
 Dylan: On the living branch it's one file, `specs/002-fair-exam-prototype-v2/spec.md`, which has everything from V1, V2 and CR-2. On the discarded branch the new spec only covers CR-2 so the older rules are only in the code and the tests and the `v2` tag. On both the reasons for our targets are only in `docs/a4/quality-requirement.md` on main.
 
-Ashley:
+Ashley: There isn't really one place to understand how the system works on the discarded branch. The new spec only covers CR-2. The older rules have to be rebuilt from code comments and tests, and without the background this leads to wrong guesses, like in probe question 4. The new spec files also contradict each other, so there is nothing on the branch a new teammate or agent can fully rely on.
 
 **What will the next change request cost under each mode? What will the tenth change request cost?**
 
 Dylan: For living, the merge was the expensive part and that's already done. The next change would just be editing one spec and reviewing the diff. By the tenth change the spec would be long and stale lines would pile up like the VoiceOver one unless someone reviews it every time. For discarded, the next change would be cheap to start but each one would lose more. By the tenth change the truth would be spread over code comments and a bunch of small specs and the agent would have to rebuild the rules like it did in probe question 4.
 
-Ashley:
+Ashley: If every change uses discarded mode, the next change first has to pay to rebuild the rules from the code. In addition, my first change already produced contradictions between spec.md and data-model.md, so by the tenth change the result would be much worse.
 
 **Under what project conditions would the group choose each mode?**
 
 Dylan: We would choose living for a product that keeps changing and has someone who actually reviews the spec and choose discarded for a quick prototype or a small change that doesn't touch older rules. We didn't have a group member to try accumulated, but I'd assume we'd use it when you need a record of every change by itself like for an audit.
 
-Ashley:
+Ashley: I think discarded mode only helps when we have no idea how something should be built yet. For this change request, where the requirements are defined rather rigidly, discarded mode just makes the agent repeat mistakes we already made and thought through. Living mode fits better when each version has to build on the requirements of the last one.
 
 **What evidence from your work would the group show management to argue for or against adopting a single mode across the company?**
 
 Dylan: We would show the probe results since they show what a new person or agent can actually find on each branch. Also would show the Shift+Tab bug since it got into both branches and only measuring caught it so no mode replaces actual checking. However, we only ran each mode once with different people so I'd say this isn't enough to force one mode on everyone.
 
-Ashley:
+Ashley: For discarded, I would show the fact that the agent wrote the code before the spec, so the spec turned into ordinary documentation instead of driving the change. I would also show the problems the probe found on my branch, which were contradictions between the new files, references that point to nothing, and no record of why the targets were chosen. Both suggest that discarded mode is not always the best choice, and in our case living mode produced a better result.
