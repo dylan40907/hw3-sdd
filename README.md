@@ -50,6 +50,8 @@ Tests: `cd frontend` then `node --test`.
 | `docs/traceability.md` | Requirements traceability matrix and V1 evaluation |
 | `docs/learning-log.md` | Requirements analysis and reflection |
 | `hw2/` | Each member's original HW2 goal models and interview transcripts |
+| `a4-kit/` | Assignment 4 starter kit (setup script and templates) |
+| `docs/a4/` | Assignment 4 analysis, quality requirement, evidence, check scripts, session logs and learning log |
 
 ## What changed from V1 to V2
 
@@ -72,10 +74,10 @@ they keep their data under different browser storage keys, so both can be opened
 
 | Member | Mode | Contributions |
 |---|---|---|
-| Dylan Huang | Living spec | Set up the A4 kit. Wrote the change request analysis, comparison and ranking (Steps 1 and 2) and checked each request against V2. Fixed the screen reader assumption in the quality requirement for Windows. Ran the living mode on `a4-living-dylan40907`, ran the checks (group script, keyboard check, V2 regression walk, NVDA with Chrome on Windows) and wrote `evidence-living.md`. Wrote this README section and learning log section 1, plus his own part of section 3. |
-| Ashley Qian | Discarded spec | Wrote the quality requirement and the V2 baseline measurement script (Step 3). Ran the discarded mode on `a4-discarded-ashley`, ran the checks (group script, shortcut check, regression walk, VoiceOver on macOS) and wrote `evidence-discarded.md`. Deployed Prototype V3, extended the traceability matrix with the A4 rows and the change request column, did the first pass of the mode comparison, and wrote learning log section 2, plus her own part of section 3. |
+| Dylan Huang | Living spec | Set up the A4 kit. Wrote the change request analysis, comparison and ranking (Steps 1 and 2) and checked each request against V2. Fixed the screen reader assumption in the quality requirement for Windows. Ran the living mode on `a4-living-dylan40907`, ran the checks (group script, keyboard check, V2 regression walk, NVDA with Chrome on Windows) and wrote `evidence-living.md`. Fixed the V3 deployment's storage key so V2 and V3 keep separate data, and added the A4 softgoals (G-119 to G-122) and conflict C8 to the goal model. Wrote this README section, learning log sections 1 and 4, his own part of section 3 and his section 5 answers. |
+| Ashley Qian | Discarded spec | Wrote the quality requirement and the V2 baseline measurement script (Step 3). Ran the discarded mode on `a4-discarded-ashley`, ran the checks (group script, shortcut check, regression walk, VoiceOver on macOS) and wrote `evidence-discarded.md`. Deployed Prototype V3, extended the traceability matrix with the A4 rows and the change request column, and wrote learning log section 2, her own part of section 3 and her section 5 answers. |
 
-Both members compared the branches, chose the branch for V3, and wrote learning log sections 4 and 5 together.
+Both members compared the branches and chose the branch for V3 together.
 
 ### Assignment 3
 
